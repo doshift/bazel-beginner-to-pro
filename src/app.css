@@ -109,7 +109,27 @@
 /* Dark canvas for diagrams and animations, regardless of page theme. */
 .diagram-canvas {
   background: #12151a;
+  color: var(--foreground);
   border-radius: 0.5rem;
   padding: 1rem;
   overflow-x: auto;
+}
+
+/* Clickable SVG nodes: pointer, hover dim, and a visible keyboard focus ring. */
+.svg-clickable {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.svg-clickable:hover {
+  opacity: 0.92;
+}
+
+.svg-focus:focus {
+  outline: none;
+}
+
+.svg-focus:focus-visible {
+  outline: 2px solid #4c9aff;
+  outline-offset: 3px;
 }

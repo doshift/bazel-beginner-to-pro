@@ -8,8 +8,8 @@
   let { kind }: Props = $props();
 </script>
 
-<div class="diagram-canvas mb-3">
-  <svg viewBox="0 0 860 190" class="diagram-svg" role="img" aria-label="Visual comparison of Anti-Pattern vs Good Pattern">
+<div class="diagram-canvas dark mb-3">
+  <svg viewBox="0 0 860 190" class="block h-auto w-full select-none" role="img" aria-label="Visual comparison of Anti-Pattern vs Good Pattern">
     <!-- Left BAD panel -->
     <rect x="6" y="6" width="415" height="178" rx="6" fill="rgba(248,81,73,0.06)" stroke="rgba(248,81,73,0.45)" stroke-width="1.5" />
     <text x="20" y="26" fill="#f85149" font-size="11" font-family="monospace" font-weight="700">✕ ANTI-PATTERN (AVOID)</text>

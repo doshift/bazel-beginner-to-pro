@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from '#lib/components/ui/button/index.js';
   type Role = 'dev' | 'ci';
   type Outcome = 'ws_hit' | 'disk_hit' | 'remote_hit' | 'full_miss' | 'vpn_offline';
 
@@ -60,20 +61,20 @@
   }
 </script>
 
-<div class="diagram-stage">
-  <div class="diagram-toolbar">
-    <div style="display:flex; gap:5px; flex-wrap:wrap;">
-      <button type="button" class="chip {outcome === 'ws_hit' ? 'active' : ''}" onclick={() => (outcome = 'ws_hit')}>Workspace Hit</button>
-      <button type="button" class="chip {outcome === 'disk_hit' ? 'active' : ''}" onclick={() => (outcome = 'disk_hit')}>Disk Cache Hit</button>
-      <button type="button" class="chip {outcome === 'remote_hit' ? 'active' : ''}" onclick={() => (outcome = 'remote_hit')}>Remote Hit</button>
-      <button type="button" class="chip {outcome === 'full_miss' ? 'active' : ''}" onclick={() => (outcome = 'full_miss')}>Full Miss (Rebuild)</button>
-      <button type="button" class="chip {outcome === 'vpn_offline' ? 'active' : ''}" onclick={() => (outcome = 'vpn_offline')}>VPN Offline</button>
+<div class="mb-4 rounded-md border border-border bg-background p-3.5">
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+    <div class="flex gap-[5px] flex-wrap">
+      <Button type="button" onclick={() => (outcome = 'ws_hit')} size="xs" variant={outcome === 'ws_hit' ? 'default' : 'outline'}>Workspace Hit</Button>
+      <Button type="button" onclick={() => (outcome = 'disk_hit')} size="xs" variant={outcome === 'disk_hit' ? 'default' : 'outline'}>Disk Cache Hit</Button>
+      <Button type="button" onclick={() => (outcome = 'remote_hit')} size="xs" variant={outcome === 'remote_hit' ? 'default' : 'outline'}>Remote Hit</Button>
+      <Button type="button" onclick={() => (outcome = 'full_miss')} size="xs" variant={outcome === 'full_miss' ? 'default' : 'outline'}>Full Miss (Rebuild)</Button>
+      <Button type="button" onclick={() => (outcome = 'vpn_offline')} size="xs" variant={outcome === 'vpn_offline' ? 'default' : 'outline'}>VPN Offline</Button>
     </div>
 
-    <div style="display:flex; gap:6px; align-items:center;">
-      <button type="button" class="btn {role === 'dev' ? 'btn-primary' : ''}" onclick={() => (role = 'dev')}>Dev (Read-Only Remote)</button>
-      <button type="button" class="btn {role === 'ci' ? 'btn-good' : ''}" onclick={() => (role = 'ci')}>CI (Trusted Writer)</button>
-      <button type="button" class="chip {bwob ? 'active' : ''}" onclick={() => (bwob = !bwob)}>BwoB: {bwob ? 'ON' : 'OFF'}</button>
+    <div class="flex gap-1.5 items-center">
+      <Button type="button" onclick={() => (role = 'dev')} size="sm" variant={role === 'dev' ? 'default' : 'outline'}>Dev (Read-Only Remote)</Button>
+      <Button type="button" onclick={() => (role = 'ci')} size="sm" variant="outline" class={role === 'ci' ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 hover:text-emerald-300 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25' : ''}>CI (Trusted Writer)</Button>
+      <Button type="button" onclick={() => (bwob = !bwob)} size="xs" variant={bwob ? 'default' : 'outline'}>BwoB: {bwob ? 'ON' : 'OFF'}</Button>
     </div>
   </div>
 
@@ -133,8 +134,8 @@
     </text>
   </svg>
 
-  <div class="inspector-bar">
-    <div style="font-weight:600; margin-bottom:4px;">{flow.headline}</div>
-    <div style="color:var(--text-secondary); font-size:13px;">{flow.detail}</div>
+  <div class="mt-3 rounded border border-l-[3px] border-border border-l-primary bg-card px-3.5 py-3">
+    <div class="font-semibold mb-1">{flow.headline}</div>
+    <div class="text-muted-foreground text-[13px]">{flow.detail}</div>
   </div>
 </div>
