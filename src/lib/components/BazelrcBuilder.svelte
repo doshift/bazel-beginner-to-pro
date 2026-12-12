@@ -35,8 +35,8 @@
       </div>
       {#if opts.enableDiskCache}
         <div class="space-y-2">
-          <label for="opt-disk-size" class="text-sm">Disk Cache Max Size: {opts.diskCacheMaxSizeGb} GB</label>
-          <Slider id="opt-disk-size" type="single" min={5} max={100} step={5} bind:value={opts.diskCacheMaxSizeGb} />
+          <span id="opt-disk-size-label" class="block text-sm">Disk Cache Max Size: {opts.diskCacheMaxSizeGb} GB</span>
+          <Slider aria-labelledby="opt-disk-size-label" type="single" min={5} max={100} step={5} bind:value={opts.diskCacheMaxSizeGb} />
         </div>
       {/if}
       <div class="flex items-center justify-between gap-3">

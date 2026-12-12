@@ -19,7 +19,7 @@
 <div class="space-y-8">
   <header class="space-y-2">
     <h1 class="text-3xl font-bold tracking-tight">Drills</h1>
-    <p class="text-muted-foreground">Day 2 · 5 timed whiteboard drills. Draw cold, self-grade, then reveal the blueprint.</p>
+    <p class="text-muted-foreground">Day 2 · {WHITEBOARD_DRILLS.length} timed whiteboard drills. Draw cold, self-grade, then reveal the blueprint.</p>
   </header>
 
   <ul class="grid gap-3 sm:grid-cols-2">

@@ -14,6 +14,7 @@
   let secondsLeft = $state(untrack(() => drill.timeMinutes * 60));
   let running = $state(false);
   let revealed = $state(false);
+  let status = $state('');
   let checkedItems = $state<Record<string, boolean>>({});
 
   // Switching drills resets the clock, pause state and reveal. Keyed on drill.id only.
@@ -24,6 +25,7 @@
       secondsLeft = drill.timeMinutes * 60;
       running = false;
       revealed = false;
+      status = '';
     });
   });
 
@@ -36,6 +38,7 @@
         secondsLeft -= 1;
       } else {
         running = false;
+        status = 'Time is up';
       }
     }, 1000);
     return () => clearInterval(handle);
@@ -55,24 +58,28 @@
     <div class="flex items-center gap-2">
       <div
         role="timer"
-        aria-live="polite"
-        aria-atomic="true"
         aria-label="Time remaining"
         class="font-mono text-3xl font-bold tabular-nums {secondsLeft < 60 ? 'text-destructive' : 'text-primary'}"
       >
         {formattedTime}
       </div>
-      <Button type="button" onclick={() => (running = !running)}>{running ? 'Pause' : 'Start 5m'}</Button>
+      <Button type="button" onclick={() => {
+          running = !running;
+          status = running ? 'Timer started' : 'Timer paused';
+        }}
+      >{running ? 'Pause' : 'Start 5m'}</Button>
       <Button
         type="button"
         variant="outline"
         onclick={() => {
           running = false;
           secondsLeft = drill.timeMinutes * 60;
+          status = 'Timer reset';
         }}
       >
         Reset
       </Button>
+      <span class="sr-only" role="status">{status}</span>
     </div>
   </header>
 
