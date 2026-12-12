@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { VisualDiagramKind } from '$lib/types/bazel';
+  import type { VisualDiagramKind } from '#lib/types/bazel';
 
   interface Props {
     kind: VisualDiagramKind;

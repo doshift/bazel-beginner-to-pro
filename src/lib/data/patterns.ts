@@ -1,4 +1,4 @@
-import type { PatternEntry } from '$lib/types/bazel';
+import type { PatternEntry } from '#lib/types/bazel';
 
 export const PATTERNS: PatternEntry[] = [
   {

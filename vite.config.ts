@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 
 // SvelteKit 3 takes its configuration here; svelte.config.js is no longer read.
 export default defineConfig({
-  plugins: [tailwindcss(), sveltekit({ adapter: adapter(), alias: { $lib: 'src/lib' } })],
+  plugins: [tailwindcss(), sveltekit({ adapter: adapter() })],
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',

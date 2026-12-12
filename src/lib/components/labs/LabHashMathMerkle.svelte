@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { digestOf, hammingDistanceHex, type Digest } from '$lib/utils/sha256';
-  import CodeBlockView from '$lib/components/CodeBlockView.svelte';
+  import { digestOf, hammingDistanceHex, type Digest } from '#lib/utils/sha256';
+  import CodeBlockView from '#lib/components/CodeBlockView.svelte';
 
   interface MerkleNode {
     id: string;

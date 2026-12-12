@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { digestOf } from '$lib/utils/sha256';
+import { digestOf } from '#lib/utils/sha256';
 
 describe('smoke', () => {
   it('computes the SHA-256 of "abc"', () => {

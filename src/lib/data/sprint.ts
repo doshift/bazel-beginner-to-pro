@@ -1,4 +1,4 @@
-import type { SprintStep } from '$lib/types/bazel';
+import type { SprintStep } from '#lib/types/bazel';
 
 export const SKIP_LIST: { topic: string; reason: string }[] = [
   {

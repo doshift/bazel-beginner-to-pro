@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CodeBlockView from '$lib/components/CodeBlockView.svelte';
+  import CodeBlockView from '#lib/components/CodeBlockView.svelte';
 
   type FileTab = 'module' | 'build' | 'rule' | 'macro' | 'aspect' | 'vs-python';
   let tab = $state<FileTab>('build');

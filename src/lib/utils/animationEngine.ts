@@ -1,4 +1,4 @@
-import type { AnimationVideoId, AnimationVideoSpec } from '$lib/types/bazel';
+import type { AnimationVideoId, AnimationVideoSpec } from '#lib/types/bazel';
 
 export const ANIMATION_VIDEOS: AnimationVideoSpec[] = [
   {

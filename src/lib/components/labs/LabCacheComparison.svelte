@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CodeBlockView from '$lib/components/CodeBlockView.svelte';
+  import CodeBlockView from '#lib/components/CodeBlockView.svelte';
 
   type Tab = 'matrix' | 'ccache-in-bazel';
   let tab = $state<Tab>('matrix');

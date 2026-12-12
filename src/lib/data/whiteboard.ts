@@ -1,4 +1,4 @@
-import type { DiagnosticCase, WhiteboardDrill } from '$lib/types/bazel';
+import type { DiagnosticCase, WhiteboardDrill } from '#lib/types/bazel';
 
 export const WHITEBOARD_DRILLS: WhiteboardDrill[] = [
   {
