@@ -200,7 +200,7 @@
       <text x="776" y="84" fill="#3fb950" font-size="10.5" text-anchor="middle">Delete Make!</text>
       <text x="647" y="146" fill="#3fb950" font-size="11" text-anchor="middle">Time-boxed parity gate -> Single source of truth</text>
 
-    {:else}
+    {:else if kind === 'blind-llm-vs-oracle'}
       <rect x="40" y="54" width="340" height="52" rx="5" fill="#2b1a1c" stroke="#f85149" />
       <text x="210" y="78" fill="#f85149" font-size="11.5" text-anchor="middle">Raw Makefile -> LLM -> Unchecked Human PR</text>
       <text x="210" y="96" fill="#94a3b8" font-size="10" text-anchor="middle">Hallucinated labels/flags burn senior review time</text>

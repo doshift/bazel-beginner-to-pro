@@ -27,13 +27,7 @@ describe('data integrity', () => {
   });
   it('every pattern diagramKind has a diagram branch', () => {
     const src = diagramSource;
-    // 'blind-llm-vs-oracle' is rendered by the component's trailing {:else} fallback.
-    const FALLBACK = 'blind-llm-vs-oracle';
-    expect(src).toContain('{:else}');
-    for (const p of PATTERNS) {
-      if (p.diagramKind === FALLBACK) continue;
-      expect(src, p.id).toContain(`kind === '${p.diagramKind}'`);
-    }
+    for (const p of PATTERNS) expect(src, p.id).toContain(`kind === '${p.diagramKind}'`);
   });
   it('levels', () => {
     for (const t of SPRINT_STEPS) expect([1, 2, 3, 4]).toContain(t.level);
