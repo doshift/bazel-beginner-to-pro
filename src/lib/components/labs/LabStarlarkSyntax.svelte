@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CodeBlockView from '#lib/components/CodeBlockView.svelte';
+  import CodeBlock from '#lib/components/CodeBlock.svelte';
 
   type FileTab = 'module' | 'build' | 'rule' | 'macro' | 'aspect' | 'vs-python';
   let tab = $state<FileTab>('build');
@@ -198,7 +198,7 @@ misra_aspect = aspect(
   {:else}
     {@const active = snippets[tab]}
     <p style="margin:0 0 10px; color:var(--text-secondary); font-size:13px;">{active.summary}</p>
-    <CodeBlockView variant="good" filename={active.filename} code={active.code} />
+    <CodeBlock variant="good" filename={active.filename} code={active.code} />
     <div class="inspector-bar" style="margin-top:8px;">
       <div class="box-title" style="color:var(--good);">Principal Best Practices</div>
       <ul class="bullet-list">

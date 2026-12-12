@@ -8,7 +8,7 @@
   let { kind }: Props = $props();
 </script>
 
-<div class="diagram-stage" style="padding:10px 12px; margin-bottom:14px;">
+<div class="diagram-canvas mb-3">
   <svg viewBox="0 0 860 190" class="diagram-svg" role="img" aria-label="Visual comparison of Anti-Pattern vs Good Pattern">
     <!-- Left BAD panel -->
     <rect x="6" y="6" width="415" height="178" rx="6" fill="rgba(248,81,73,0.06)" stroke="rgba(248,81,73,0.45)" stroke-width="1.5" />

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import CodeBlockView from '#lib/components/CodeBlockView.svelte';
+  import CodeBlock from '#lib/components/CodeBlock.svelte';
 
   type Tab = 'matrix' | 'ccache-in-bazel';
   let tab = $state<Tab>('matrix');
@@ -176,9 +176,9 @@ build:with-ccache --repo_env=CC=tools/ccache_wrapper.sh
     </div>
 
     {#if wiringMode === 'foreign_cc'}
-      <CodeBlockView variant="good" filename=".bazelrc + BUILD.bazel (rules_foreign_cc + ccache)" code={foreignCcCode} />
+      <CodeBlock variant="good" filename=".bazelrc + BUILD.bazel (rules_foreign_cc + ccache)" code={foreignCcCode} />
     {:else}
-      <CodeBlockView variant="bad" filename="tools/ccache_wrapper.sh + .bazelrc (NOT for CI/RBE)" code={wrapperCode} />
+      <CodeBlock variant="bad" filename="tools/ccache_wrapper.sh + .bazelrc (NOT for CI/RBE)" code={wrapperCode} />
     {/if}
   {/if}
 </div>

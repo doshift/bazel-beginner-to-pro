@@ -1,6 +1,6 @@
 <script lang="ts">
   import { digestOf, hammingDistanceHex, type Digest } from '#lib/utils/sha256';
-  import CodeBlockView from '#lib/components/CodeBlockView.svelte';
+  import CodeBlock from '#lib/components/CodeBlock.svelte';
 
   interface MerkleNode {
     id: string;
@@ -338,7 +338,7 @@
       <div class="box-title" style="margin:0;">Canonical Payload Fed Into SHA-256: {activeNode.label}</div>
       <span class="badge {activeNode.changed ? 'badge-bad' : 'badge-good'}">{activeNode.layer}</span>
     </div>
-    <CodeBlockView
+    <CodeBlock
       variant={activeNode.changed ? 'bad' : 'good'}
       filename={`SHA256 = ${activeNode.digest.hash} (${activeNode.digest.sizeBytes} B)`}
       code={activeNode.payload}
