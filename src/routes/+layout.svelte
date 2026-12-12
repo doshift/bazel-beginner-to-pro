@@ -29,9 +29,9 @@
 
 <Sidebar.Provider>
   <AppSidebar />
-  <Sidebar.Inset>
+  <Sidebar.Inset class="min-w-0">
     <TopBar />
-    <main class="flex-1 px-4 py-6 md:px-8">
+    <div class="min-w-0 flex-1 px-4 py-6 md:px-8">
       <Breadcrumb.Root class={['mx-auto mb-4', !fullWidth && 'max-w-4xl']}>
         <Breadcrumb.List>
           {#each crumbs as crumb, i (i)}
@@ -46,9 +46,9 @@
           {/each}
         </Breadcrumb.List>
       </Breadcrumb.Root>
-      <div class={['mx-auto', !fullWidth && 'max-w-4xl']}>
+      <div class={['mx-auto min-w-0', !fullWidth && 'max-w-4xl']}>
         {@render children()}
       </div>
-    </main>
+    </div>
   </Sidebar.Inset>
 </Sidebar.Provider>

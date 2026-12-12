@@ -13,8 +13,8 @@
 >
   <SidebarTrigger aria-label="Toggle navigation" />
   <Separator orientation="vertical" class="mx-1 h-5" />
-  <a href="/" class="font-semibold tracking-tight">Bazel Mastery</a>
-  <div class="ml-auto flex items-center gap-2">
+  <a href="/" class="hidden font-semibold tracking-tight sm:inline">Bazel Mastery</a>
+  <div class="ml-auto flex min-w-0 items-center gap-2">
     <Button
       variant="outline"
       size="sm"
@@ -24,7 +24,7 @@
     >
       <SearchIcon class="size-4" />
       <span class="hidden sm:inline">Search</span>
-      <kbd class="bg-muted rounded px-1.5 font-mono text-xs">⌘K</kbd>
+      <kbd class="bg-muted hidden sm:inline rounded px-1.5 font-mono text-xs">⌘K</kbd>
     </Button>
     <RolePicker />
     <ThemeToggle />

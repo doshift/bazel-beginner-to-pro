@@ -96,7 +96,7 @@
     </ol>
 
     {#if target}
-      <Button href="/learn/{target.topic.id}" size="lg">
+      <Button href="/learn/{target.topic.id}" size="lg" class="h-auto max-w-full whitespace-normal py-2 text-left">
         {started ? 'Continue' : 'Start'}: {target.topic.title}
       </Button>
       <p class="text-muted-foreground text-sm">

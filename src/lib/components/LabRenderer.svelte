@@ -30,6 +30,6 @@
   const Lab = $derived(LAB_COMPONENTS[labId]);
 </script>
 
-<div class="diagram-canvas dark">
+<div class="diagram-canvas dark max-w-full min-w-0">
   <Lab />
 </div>

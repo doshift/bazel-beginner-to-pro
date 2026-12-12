@@ -15,7 +15,7 @@
   value={selected}
   onValueChange={(v) => role.set(v === NONE ? null : (v as Role))}
 >
-  <Select.Trigger size="sm" class="w-36" aria-label="Your role">
+  <Select.Trigger size="sm" class="w-28 sm:w-36" aria-label="Your role">
     {label}
   </Select.Trigger>
   <Select.Content>

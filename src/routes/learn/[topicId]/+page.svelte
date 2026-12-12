@@ -107,7 +107,7 @@
       {#if labs.length > 1}
         {#key topic.id}
           <Tabs.Root value={labs[0].labId}>
-            <Tabs.List>
+            <Tabs.List class="max-w-full justify-start overflow-x-auto">
               {#each labs as l (l.labId)}
                 <Tabs.Trigger value={l.labId}>{l.lab.title}</Tabs.Trigger>
               {/each}
@@ -166,12 +166,12 @@
 
   <nav aria-label="Topic navigation" class="flex flex-wrap justify-between gap-2 border-t pt-6">
     {#if nav.prev}
-      <Button variant="outline" href="/learn/{nav.prev.id}">← {nav.prev.title}</Button>
+      <Button variant="outline" class="h-auto max-w-full whitespace-normal py-2 text-left" href="/learn/{nav.prev.id}">← {nav.prev.title}</Button>
     {:else}
       <span></span>
     {/if}
     {#if nav.next}
-      <Button href="/learn/{nav.next.id}">{nav.next.title} →</Button>
+      <Button class="h-auto max-w-full whitespace-normal py-2 text-left" href="/learn/{nav.next.id}">{nav.next.title} →</Button>
     {/if}
   </nav>
 </article>
