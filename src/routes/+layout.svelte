@@ -7,6 +7,7 @@
   import { page } from '$app/state';
   import AppSidebar from '#lib/components/AppSidebar.svelte';
   import TopBar from '#lib/components/TopBar.svelte';
+  import CommandSearch from '#lib/components/CommandSearch.svelte';
   import * as Breadcrumb from '#lib/components/ui/breadcrumb/index.js';
   import * as Sidebar from '#lib/components/ui/sidebar/index.js';
   import { Toaster } from '#lib/components/ui/sonner/index.js';
@@ -26,6 +27,7 @@
 
 <ModeWatcher defaultMode="dark" />
 <Toaster />
+<CommandSearch />
 
 <Sidebar.Provider>
   <AppSidebar />
