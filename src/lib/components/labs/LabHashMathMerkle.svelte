@@ -3,8 +3,16 @@
   import { Input } from '#lib/components/ui/input/index.js';
   import { Textarea } from '#lib/components/ui/textarea/index.js';
   import { Badge } from '#lib/components/ui/badge/index.js';
-  import { activateOnKey } from '#lib/a11y';
-  import { digestOf, hammingDistanceHex, type Digest } from '#lib/utils/sha256';
+  import { hammingDistanceHex, type Digest } from '#lib/utils/sha256';
+  import FlowDiagram from '#lib/components/diagram/FlowDiagram.svelte';
+  import {
+    BASELINE_ARCH,
+    BASELINE_OPT,
+    BASELINE_PATH,
+    BASELINE_SRC,
+    computeTree,
+    merkleSpec
+  } from '#lib/diagrams/merkle';
   import CodeBlock from '#lib/components/CodeBlock.svelte';
 
   interface MerkleNode {
@@ -16,118 +24,12 @@
     changed: boolean;
   }
 
-  const HEADER_CODE = '#pragma once\nint clamp(int x, int max);\n';
-  const COMPILER_BLOB = '<pinned arm-none-eabi-g++ 13.2.1 binary>';
-  const BASELINE_SRC = '#include "math/fixed_point.h"\nint clamp(int x, int max) { return x > max ? max : x; }\n';
-  const BASELINE_OPT = '-O2';
-  const BASELINE_PATH = '/bin:/usr/bin';
-  const BASELINE_ARCH = 'linux-x86_64';
-
   let sourceCode = $state<string>(BASELINE_SRC);
   let optFlag = $state<'-O2' | '-O3'>(BASELINE_OPT);
   let pathEnv = $state<string>(BASELINE_PATH);
   let platformArch = $state<'linux-x86_64' | 'darwin-arm64'>(BASELINE_ARCH);
   let selectedNodeId = $state<string>('action');
   let showLookupDetails = $state<'reapi' | 'local'>('reapi');
-
-  function stripCommentsAndWhitespace(src: string): string {
-    return src
-      .split('\n')
-      .map((line) => line.replace(/\/\/.*$/, '').trim())
-      .filter((line) => line.length > 0)
-      .join('\n');
-  }
-
-  function computeTree(
-    src: string,
-    flag: string,
-    path: string,
-    arch: string
-  ): {
-    cc: Digest;
-    h: Digest;
-    compiler: Digest;
-    mathDir: Digest;
-    tcDir: Digest;
-    rootDir: Digest;
-    cmd: Digest;
-    action: Digest;
-    objOut: Digest;
-    linkAction: Digest;
-    payloads: Record<string, string>;
-  } {
-    const cc = digestOf(src);
-    const h = digestOf(HEADER_CODE);
-    const compiler = digestOf(COMPILER_BLOB);
-
-    // Canonical lexicographic sort by UTF-8 name: fixed_point.cc before fixed_point.h
-    const mathDirPayload = [
-      `FILE:fixed_point.cc:${cc.hash}:${cc.sizeBytes}:exec=false`,
-      `FILE:fixed_point.h:${h.hash}:${h.sizeBytes}:exec=false`
-    ].join('\n');
-    const mathDir = digestOf(mathDirPayload);
-
-    const tcDirPayload = `FILE:arm-none-eabi-g++:${compiler.hash}:${compiler.sizeBytes}:exec=true`;
-    const tcDir = digestOf(tcDirPayload);
-
-    // Canonical sorted root directory: math before toolchain
-    const rootDirPayload = [
-      `DIR:math:${mathDir.hash}:${mathDir.sizeBytes}`,
-      `DIR:toolchain:${tcDir.hash}:${tcDir.sizeBytes}`
-    ].join('\n');
-    const rootDir = digestOf(rootDirPayload);
-
-    // Canonical Command protobuf representation (env vars sorted by name)
-    const cmdPayload = [
-      `arguments=["toolchain/arm-none-eabi-g++","${flag}","-c","math/fixed_point.cc","-o","bazel-out/math/fixed_point.o"]`,
-      `environment_variables=[{"name":"PATH","value":"${path}"}]`,
-      `output_paths=["bazel-out/math/fixed_point.o"]`,
-      `platform={"arch":"${arch}"}`
-    ].join('\n');
-    const cmd = digestOf(cmdPayload);
-
-    // Final Action protobuf = Command Digest + Input Root Digest
-    const actionPayload = [
-      `command_digest=${cmd.hash}/${cmd.sizeBytes}`,
-      `input_root_digest=${rootDir.hash}/${rootDir.sizeBytes}`,
-      `do_not_cache=false`
-    ].join('\n');
-    const action = digestOf(actionPayload);
-
-    // Simulated deterministic compiler output (.o): depends only on semantic AST + optFlag + arch
-    const objPayload = `ELF_OBJ_TEXT:${stripCommentsAndWhitespace(src)}|OPT:${flag}|ARCH:${arch}`;
-    const objOut = digestOf(objPayload);
-
-    // Downstream CppLink Action depends ONLY on fixed_point.o digest (not raw source comments!)
-    const linkPayload = [
-      `command_digest=ld_ecu_firmware_v1`,
-      `input_obj=fixed_point.o:${objOut.hash}/${objOut.sizeBytes}`
-    ].join('\n');
-    const linkAction = digestOf(linkPayload);
-
-    return {
-      cc,
-      h,
-      compiler,
-      mathDir,
-      tcDir,
-      rootDir,
-      cmd,
-      action,
-      objOut,
-      linkAction,
-      payloads: {
-        cc: src,
-        h: HEADER_CODE,
-        tc: tcDirPayload,
-        mathDir: mathDirPayload,
-        rootDir: rootDirPayload,
-        cmd: cmdPayload,
-        action: actionPayload,
-        link: linkPayload
-      }
-    };
-  }
 
   const baseline = computeTree(BASELINE_SRC, BASELINE_OPT, BASELINE_PATH, BASELINE_ARCH);
 
@@ -166,16 +68,6 @@
     } else if (preset === 'flag_o3') {
       optFlag = '-O3';
     }
-  }
-
-  function stroke(changed: boolean, specialGreen = false): string {
-    if (specialGreen) return '#3fb950';
-    return changed ? '#f85149' : '#3fb950';
-  }
-
-  function fill(changed: boolean, specialGreen = false): string {
-    if (specialGreen) return 'rgba(63,185,80,0.16)';
-    return changed ? 'rgba(248,81,73,0.14)' : 'rgba(63,185,80,0.10)';
   }
 </script>
 
@@ -224,91 +116,12 @@
     <Badge variant="outline" class="rounded-[3px] font-mono text-[10.5px] uppercase border-primary/45 bg-primary/15 text-primary">Real SHA-256 · Click any node for raw payload</Badge>
   </div>
 
-  <svg viewBox="0 0 880 315" class="block h-auto w-full select-none" role="img" aria-label="4-Layer SHA-256 Merkle Tree and Action Digest">
-    <!-- Layer Labels -->
-    <text x="16" y="20" fill="#768195" font-size="10" font-family="monospace">L1: LEAF FILES</text>
-    <text x="215" y="20" fill="#768195" font-size="10" font-family="monospace">L2: SORTED MERKLE DIRS</text>
-    <text x="435" y="20" fill="#768195" font-size="10" font-family="monospace">L3: ROOT + COMMAND</text>
-    <text x="670" y="20" fill="#768195" font-size="10" font-family="monospace">L4: AC KEY -> LINK</text>
-
-    <!-- Edges -->
-    <line x1="185" y1="68" x2="220" y2="95" stroke={stroke(nodes.cc.changed)} stroke-width="2" />
-    <line x1="185" y1="145" x2="220" y2="115" stroke={stroke(nodes.h.changed)} stroke-width="1.8" />
-    <line x1="395" y1="105" x2="435" y2="105" stroke={stroke(nodes.mathDir.changed)} stroke-width="2" />
-    <line x1="395" y1="228" x2="435" y2="128" stroke={stroke(nodes.tc.changed)} stroke-width="1.8" />
-
-    <line x1="620" y1="105" x2="665" y2="132" stroke={stroke(nodes.rootDir.changed)} stroke-width="2.2" />
-    <line x1="620" y1="225" x2="665" y2="162" stroke={stroke(nodes.cmd.changed)} stroke-width="2.2" />
-
-    <line x1="762" y1="185" x2="762" y2="215" stroke={stroke(nodes.link.changed, earlyCutoffTriggered)} stroke-width="2.2" stroke-dasharray={earlyCutoffTriggered ? '5 3' : 'none'} />
-
-    <!-- L1: fixed_point.cc -->
-    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="fixed_point.cc" onclick={() => (selectedNodeId = 'cc')} onkeydown={activateOnKey(() => (selectedNodeId = 'cc'))}>
-      <rect x="15" y="38" width="170" height="62" rx="5" fill={fill(nodes.cc.changed)} stroke={stroke(nodes.cc.changed)} stroke-width={selectedNodeId === 'cc' ? '2.8' : '1.8'} />
-      <text x="100" y="59" fill="#fff" font-size="11.5" font-weight="600" text-anchor="middle">fixed_point.cc</text>
-      <text x="100" y="77" fill={stroke(nodes.cc.changed)} font-size="10" font-family="monospace" text-anchor="middle">{nodes.cc.digest.hash.slice(0, 12)}…</text>
-      <text x="100" y="92" fill="#94a3b8" font-size="9.5" text-anchor="middle">{nodes.cc.digest.sizeBytes} B · {nodes.cc.changed ? 'REHASHED' : 'CACHED'}</text>
-    </g>
-
-    <!-- L1: fixed_point.h -->
-    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="fixed_point.h" onclick={() => (selectedNodeId = 'h')} onkeydown={activateOnKey(() => (selectedNodeId = 'h'))}>
-      <rect x="15" y="116" width="170" height="62" rx="5" fill={fill(false)} stroke={stroke(false)} stroke-width={selectedNodeId === 'h' ? '2.8' : '1.8'} />
-      <text x="100" y="137" fill="#fff" font-size="11.5" font-weight="600" text-anchor="middle">fixed_point.h</text>
-      <text x="100" y="155" fill="#3fb950" font-size="10" font-family="monospace" text-anchor="middle">{nodes.h.digest.hash.slice(0, 12)}…</text>
-      <text x="100" y="170" fill="#94a3b8" font-size="9.5" text-anchor="middle">{nodes.h.digest.sizeBytes} B · UNTOUCHED</text>
-    </g>
-
-    <!-- L2: Dir(math) -->
-    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Dir(&quot;math&quot;) [sorted]" onclick={() => (selectedNodeId = 'mathDir')} onkeydown={activateOnKey(() => (selectedNodeId = 'mathDir'))}>
-      <rect x="220" y="72" width="175" height="66" rx="5" fill={fill(nodes.mathDir.changed)} stroke={stroke(nodes.mathDir.changed)} stroke-width={selectedNodeId === 'mathDir' ? '2.8' : '1.8'} />
-      <text x="307" y="94" fill="#fff" font-size="11.5" font-weight="600" text-anchor="middle">Dir("math") [sorted]</text>
-      <text x="307" y="112" fill={stroke(nodes.mathDir.changed)} font-size="10" font-family="monospace" text-anchor="middle">{nodes.mathDir.digest.hash.slice(0, 12)}…</text>
-      <text x="307" y="128" fill="#94a3b8" font-size="9.5" text-anchor="middle">{nodes.mathDir.digest.sizeBytes} B</text>
-    </g>
-
-    <!-- L2: Dir(toolchain) -->
-    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Dir(&quot;toolchain&quot;)" onclick={() => (selectedNodeId = 'tc')} onkeydown={activateOnKey(() => (selectedNodeId = 'tc'))}>
-      <rect x="220" y="195" width="175" height="66" rx="5" fill={fill(false)} stroke={stroke(false)} stroke-width={selectedNodeId === 'tc' ? '2.8' : '1.8'} />
-      <text x="307" y="217" fill="#fff" font-size="11.5" font-weight="600" text-anchor="middle">Dir("toolchain")</text>
-      <text x="307" y="235" fill="#3fb950" font-size="10" font-family="monospace" text-anchor="middle">{nodes.tc.digest.hash.slice(0, 12)}…</text>
-      <text x="307" y="251" fill="#94a3b8" font-size="9.5" text-anchor="middle">500MB subtree · 0 B upload</text>
-    </g>
-
-    <!-- L3: Input Root -->
-    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="D_input_root" onclick={() => (selectedNodeId = 'rootDir')} onkeydown={activateOnKey(() => (selectedNodeId = 'rootDir'))}>
-      <rect x="435" y="72" width="185" height="68" rx="6" fill={fill(nodes.rootDir.changed)} stroke={stroke(nodes.rootDir.changed)} stroke-width={selectedNodeId === 'rootDir' ? '2.8' : '2'} />
-      <text x="527" y="95" fill="#fff" font-size="12" font-weight="600" text-anchor="middle">D_input_root</text>
-      <text x="527" y="113" fill={stroke(nodes.rootDir.changed)} font-size="10" font-family="monospace" text-anchor="middle">{nodes.rootDir.digest.hash.slice(0, 14)}…</text>
-      <text x="527" y="129" fill="#94a3b8" font-size="9.5" text-anchor="middle">Merkle Root ({nodes.rootDir.digest.sizeBytes} B)</text>
-    </g>
-
-    <!-- L3: Command Digest -->
-    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="D_cmd (Command)" onclick={() => (selectedNodeId = 'cmd')} onkeydown={activateOnKey(() => (selectedNodeId = 'cmd'))}>
-      <rect x="435" y="192" width="185" height="72" rx="6" fill={fill(nodes.cmd.changed)} stroke={stroke(nodes.cmd.changed)} stroke-width={selectedNodeId === 'cmd' ? '2.8' : '2'} />
-      <text x="527" y="214" fill="#fff" font-size="12" font-weight="600" text-anchor="middle">D_cmd (Command)</text>
-      <text x="527" y="232" fill={stroke(nodes.cmd.changed)} font-size="10" font-family="monospace" text-anchor="middle">{nodes.cmd.digest.hash.slice(0, 14)}…</text>
-      <text x="527" y="249" fill="#94a3b8" font-size="9.5" text-anchor="middle">{optFlag} · {platformArch}</text>
-    </g>
-
-    <!-- L4: Final Action Digest -->
-    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="D_action (CppCompile)" onclick={() => (selectedNodeId = 'action')} onkeydown={activateOnKey(() => (selectedNodeId = 'action'))}>
-      <rect x="665" y="102" width="200" height="82" rx="6" fill={fill(nodes.action.changed)} stroke={stroke(nodes.action.changed)} stroke-width={selectedNodeId === 'action' ? '3' : '2.2'} />
-      <text x="765" y="124" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">ACTION CACHE KEY</text>
-      <text x="765" y="143" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">D_action (CppCompile)</text>
-      <text x="765" y="161" fill={stroke(nodes.action.changed)} font-size="10.5" font-family="monospace" text-anchor="middle">{nodes.action.digest.hash.slice(0, 16)}…</text>
-      <text x="765" y="177" fill={stroke(nodes.action.changed)} font-size="9.5" font-family="monospace" text-anchor="middle">{compileHit ? 'AC HIT (SKIPPED)' : 'AC MISS (RUNS)'}</text>
-    </g>
-
-    <!-- Downstream CppLink -->
-    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Downstream CppLink" onclick={() => (selectedNodeId = 'link')} onkeydown={activateOnKey(() => (selectedNodeId = 'link'))}>
-      <rect x="665" y="215" width="200" height="72" rx="6" fill={fill(nodes.link.changed, earlyCutoffTriggered)} stroke={stroke(nodes.link.changed, earlyCutoffTriggered)} stroke-width={selectedNodeId === 'link' ? '2.8' : '2'} />
-      <text x="765" y="237" fill="#fff" font-size="12" font-weight="600" text-anchor="middle">Downstream CppLink</text>
-      <text x="765" y="255" fill={stroke(nodes.link.changed, earlyCutoffTriggered)} font-size="10" font-family="monospace" text-anchor="middle">{nodes.link.digest.hash.slice(0, 14)}…</text>
-      <text x="765" y="273" fill={stroke(nodes.link.changed, earlyCutoffTriggered)} font-size="9.5" font-family="monospace" text-anchor="middle">
-        {earlyCutoffTriggered ? 'EARLY CUTOFF HIT!' : linkHit ? 'CACHED HIT' : 'RE-LINKS (.o CHANGED)'}
-      </text>
-    </g>
-  </svg>
+  <FlowDiagram
+    spec={merkleSpec({ nodes, optFlag, platformArch, compileHit, linkHit, earlyCutoffTriggered })}
+    selectedId={selectedNodeId}
+    onSelect={(id) => (selectedNodeId = id)}
+    height={460}
+  />
 </div>
 
 <!-- Live Controls + Canonical Payload Inspector -->
