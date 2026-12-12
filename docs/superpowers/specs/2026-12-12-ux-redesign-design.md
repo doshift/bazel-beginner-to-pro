@@ -137,6 +137,30 @@ Use shadcn-svelte: Button, Card, Badge, Tabs, Accordion, Collapsible, Sheet, Dia
 - Labs stay prop-less, as today, so they can be embedded in topics, full-page lab routes and drill reveals.
 - Replace hardcoded counts ("Visual Labs (8)", "Drill n/5") with lengths from data.
 
+## C4 and UML diagrams with Svelte Flow + ELK (user decision, added 2026-12-12)
+
+The user asked for C4 and UML-style diagrams to use **Svelte Flow** (`@xyflow/svelte` 2.x) with **ELK** (`elkjs` 0.12) automatic layout. This supersedes "keep every lab's SVG drawings" for these 12 diagrams:
+
+| Lab | Diagrams |
+|---|---|
+| C4 blueprint | L1 System Context, L2 Containers, L3 JVM Components, L4 Skyframe Phases |
+| AI gated migration | Gated AI migration pipeline (activity) |
+| Cache simulator | Combined cache lookup decision tree (activity) |
+| Make parity / HIL | Make-to-Bazel migration & parity architecture (component/deployment) |
+| Embedded toolchains | Good toolchain architecture; anti-pattern broken setup (deployment) |
+| Skyframe DAGs | Three Bazel DAG layers; Skyframe early-cutoff simulator (dependency) |
+| Hash math | 4-layer SHA-256 Merkle tree & action digest (dependency/tree) |
+
+**Stay hand-drawn SVG:** "What Bazel is written in" stack and the two directory-tree pictures (Internals lab), and all 14 pattern visual diffs.
+
+Behaviour:
+- Each diagram is data (nodes with label, optional sub-label, tone good/bad/warn/neutral/accent/purple, optional parent group; edges with optional label/tone/dashed/animated), rendered by one shared `FlowDiagram` component. ELK `layered` algorithm, direction per diagram, nested groups supported.
+- All text and connections in today's drawings are preserved; layout is automatic (hand-placed positions are not reproduced).
+- Labs keep their interactivity: clicking a node selects it (same inspector behaviour), and lab state drives node tone/sub-label. Changing only tone/sub-label must not re-run layout.
+- Fit to view, zoom controls, pan; nodes not draggable or connectable. Keyboard: nodes focusable, Enter/Space selects, each node has an accessible name containing its label.
+- Dark diagram canvas in both themes (as before).
+- ELK loads lazily (dynamic import) only when a diagram mounts; layout runs in the browser after mount; a fixed-height placeholder prevents layout shift during prerender/hydration.
+
 ## Animation Studio
 
 - Keep `animationEngine.ts` and the five videos unchanged in behaviour. Split the current `AnimationStudioView` into a reusable `VideoPlayer` (one video: canvas, play/pause/seek, narration toggle, export) used on `/videos/[videoId]` and embedded on topic pages, plus the `/videos` index.

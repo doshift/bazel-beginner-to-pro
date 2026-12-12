@@ -19,6 +19,7 @@
 - Roles never hide content; topic order is fixed everywhere; "recommended first" sorting only on `/labs`, `/patterns`, `/videos`, `/drills` index pages.
 - Dark theme default with light/dark toggle; `--primary` = `#4c9aff`; diagrams stay dark on a dark canvas card in both themes.
 - Do not rewrite teaching text or change `hands-on-lab/`.
+- The 12 C4/UML diagrams listed in the spec section "C4 and UML diagrams with Svelte Flow + ELK" use `@xyflow/svelte` ^2.1 + `elkjs` ^0.12 (ELK lazily imported); the Internals stack/directory-tree SVGs and the 14 pattern diffs stay SVG.
 - Replace hardcoded counts with data lengths.
 - Correct gate-quiz answer marks the topic complete (idempotent, toast "Topic complete"); a wrong answer never un-marks.
 - `npm run check`: 0 errors and zero `a11y_click_events_have_key_events` / `a11y_no_static_element_interactions` warnings.
@@ -26,7 +27,7 @@
 ## Review Focus
 
 1. **Corrupt or stale `localStorage`** (non-JSON, non-array, IDs that no longer exist): app loads, bad data ignored, unknown IDs never counted toward progress. → tests in Task 3.
-2. **Deep link / reload of any route** (`/learn/d1-b3-caching-bwob`, `/videos/merkle-avalanche-video`) with saved progress: renders without hydration errors; unknown IDs (`/learn/nope`) give a 404 page, not a blank screen. → load-function tests in Task 2; manual check in Task 12.
+2. **Deep link / reload of any route** (`/learn/d1-b3-caching-bwob`, `/videos/merkle-avalanche-video`) with saved progress: renders without hydration errors; unknown IDs (`/learn/nope`) give a 404 page, not a blank screen. → load-function tests in Task 2; manual check in Task 14.
 3. **Leaving a page mid-video, mid-narration or mid-recording**: animation stops, speech is cancelled, and no `.webm` download fires later. → cleanup step and manual check in Task 9.
 4. **Keyboard-only use of diagrams**: Tab reaches each clickable node, Enter/Space selects it, focus ring visible. → `activateOnKey` test in Task 5; svelte-check gate in Task 6.
 5. **Answering a quiz correctly on an already-completed topic, or switching topic/drill mid-interaction**: topic stays complete; quiz selection and drill timer reset on switch. → `markDone` idempotence test in Task 3; reset behaviour in Tasks 7 and 10.
@@ -78,7 +79,7 @@ src/lib/
 tests colocated: src/lib/**/*.test.ts, src/routes/**/page.test.ts
 ```
 
-Deleted: `index.html`, `src/main.ts`, `src/App.svelte`, `src/components/*View.svelte`, `src/styles.css` (last, Task 12).
+Deleted: `index.html`, `src/main.ts`, `src/App.svelte`, `src/components/*View.svelte`, `src/styles.css` (last, Task 14).
 
 ---
 
@@ -278,14 +279,57 @@ Level mapping (from spec): 1 = `d1-b1-foundations`, `d1-b2-skyframe-dags`; 2 = `
 - [ ] **Step 3: CommandSearch:** shadcn `Command.Dialog` bound to `searchUi.open`; global `keydown` (⌘K / Ctrl+K) toggles; items grouped by `type`, filter on title + subtitle; Enter → `goto(href)` and close.
 - [ ] **Step 4: Verify** in dev: ⌘K opens, typing "merkle" shows the hash lab, topic and video; Enter navigates. **Step 5: Commit** `feat: command palette search`.
 
-### Task 12: Cleanup, docs and final verification
+### Task 12: FlowDiagram (Svelte Flow + ELK) and C4 pilot
+
+**Files:**
+- Create: `src/lib/diagrams/types.ts`, `src/lib/diagrams/layout.ts`, `src/lib/diagrams/layout.test.ts`, `src/lib/diagrams/c4.ts`, `src/lib/diagrams/c4.test.ts`, `src/lib/components/diagram/FlowDiagram.svelte`, `src/lib/components/diagram/DiagramNode.svelte`, `src/lib/components/diagram/GroupNode.svelte`
+- Modify: `src/lib/components/labs/LabC4Blueprint.svelte`, `package.json`
+
+**Interfaces:**
+- Produces (`types.ts`):
+  ```ts
+  type Tone = 'neutral' | 'accent' | 'good' | 'bad' | 'warn' | 'purple';
+  interface DiagramNode { id: string; label: string; sublabel?: string; tone?: Tone; parent?: string; width?: number; height?: number; selectable?: boolean }
+  interface DiagramEdge { id: string; source: string; target: string; label?: string; tone?: Tone; dashed?: boolean; animated?: boolean }
+  interface DiagramSpec { id: string; title: string; direction: 'RIGHT' | 'DOWN'; nodes: DiagramNode[]; edges: DiagramEdge[] }
+  ```
+- Produces (`layout.ts`): `validateSpec(spec): string[]` (error messages; empty = valid: unique node/edge ids, edge endpoints exist, parents exist and are not cyclic); `structureKey(spec): string` (ids, parents, sizes, edge endpoints — excludes tone/sublabel/label text); `nodeSize(node): { width: number; height: number }` (explicit size, else width `max(150, 7.5 * longest line + 32)`, height 44, or 64 with sublabel); `layoutDiagram(spec, elk: { layout(graph: unknown): Promise<any> }): Promise<{ nodes: FlowNode[]; edges: FlowEdge[] }>` — builds an ELK graph (`elk.algorithm: layered`, `elk.direction` from spec, `elk.hierarchyHandling: INCLUDE_CHILDREN`, `elk.spacing.nodeNode: 32`, `elk.layered.spacing.nodeNodeBetweenLayers: 56`, group padding `[top=40,left=16,bottom=16,right=16]`), returns Svelte Flow nodes with positions relative to their parent (`parentId`, children listed after parents), group nodes typed `group`, others `diagram`, `data` carrying label/sublabel/tone/selectable; edges typed per tone/dashed/animated with labels.
+- Produces (`FlowDiagram.svelte`): props `{ spec: DiagramSpec; selectedId?: string | null; onSelect?: (id: string) => void; height?: number }` (default height 420). Lazy `import('elkjs/lib/elk.bundled.js')` in `onMount`; re-layout only when `structureKey(spec)` changes; tone/sublabel/label/selection changes patch node `data` without re-layout. Renders a fixed-height placeholder until laid out. `SvelteFlow` with `fitView`, `Controls` (no interactive/lock button), `nodesDraggable={false}`, `nodesConnectable={false}`, `colorMode="dark"`, transparent background; container has `role="img"`-free region with `aria-label={spec.title}`. Node click and Enter/Space on a focused node call `onSelect(id)` for selectable nodes; each node's accessible name contains its label (and sublabel).
+- Produces (`c4.ts`): `C4_L1`, `C4_L2`, `C4_L3`, `C4_L4: DiagramSpec` reproducing every text string and connection of the four current SVGs in `LabC4Blueprint.svelte`, with node ids equal to the lab's existing `selectedId` values so its inspector keeps working.
+
+- [ ] **Step 1: Install** `@xyflow/svelte@^2.1` and `elkjs@^0.12` (deps).
+- [ ] **Step 2: Failing tests** `layout.test.ts` (real `elkjs/lib/elk.bundled.js` in node): `validateSpec` reports duplicate id, dangling edge, missing parent; `structureKey` unchanged when only tone/sublabel change and changed when an edge is added; `layoutDiagram` on a 3-node chain with `direction: 'RIGHT'` returns 3 nodes with strictly increasing absolute x; on a spec with a group, children positions lie inside the group's width/height and the group precedes its children; edge count preserved. `c4.test.ts`: all four specs pass `validateSpec`; every `selectedId` value used by the lab's inspector exists as a selectable node id.
+- [ ] **Step 3: Run** → FAIL. **Step 4: Implement** types, layout, specs → PASS.
+- [ ] **Step 5: Components.** `DiagramNode` (tone → border/fill colours matching the current palette: good `#3fb950`, bad `#f85149`, warn `#e3b341`, accent `#4c9aff`, purple `#b392f0`, neutral `#94a3b8`; selected = thicker ring; Handles hidden), `GroupNode` (tinted panel with title at top), `FlowDiagram` as specified. Import `@xyflow/svelte/dist/style.css` in `FlowDiagram`.
+- [ ] **Step 6: C4 lab.** Replace the four `<svg>` blocks with `<FlowDiagram spec={C4_Lx} selectedId={selectedId} onSelect={(id) => (selectedId = id)} />`; remove now-unused SVG a11y attributes; inspector/content text unchanged.
+- [ ] **Step 7: Verify** `npm test`, `npm run check` (0 errors, 0 warnings), `npm run build` (prerender succeeds; ELK not in the root layout chunk — confirm by checking build output that elk is a separate chunk).
+- [ ] **Step 8: Commit** `feat: Svelte Flow + ELK diagram component and C4 pilot`.
+
+### Task 13: Convert the remaining 8 C4/UML diagrams
+
+**Files:**
+- Create: `src/lib/diagrams/pipeline.ts`, `cache.ts`, `parity.ts`, `embedded.ts`, `skyframe.ts`, `merkle.ts`, `src/lib/diagrams/specs.test.ts`
+- Modify: `LabAiGatedMigration.svelte`, `LabCacheSimulator.svelte`, `LabMakeParityHil.svelte`, `LabEmbeddedToolchains.svelte`, `LabSkyframeDags.svelte`, `LabHashMathMerkle.svelte` (all in `src/lib/components/labs/`)
+
+**Interfaces:**
+- Consumes: `DiagramSpec`, `validateSpec`, `structureKey`, `FlowDiagram` from Task 12.
+- Produces: one spec per diagram. Static diagrams export constants; state-driven diagrams export pure builders taking the lab's existing state and returning a `DiagramSpec` whose structure is state-independent (only tone/sublabel/label vary): `pipelineSpec(state)`, `cacheLookupSpec(state)`, `PARITY_SPEC`, `EMBEDDED_GOOD_SPEC`, `EMBEDDED_BAD_SPEC`, `dagLayersSpec(state)`, `earlyCutoffSpec(state)`, `merkleSpec(state)` — the exact state parameter types are whatever each lab already holds (pass the lab's existing reactive values; don't change lab logic).
+
+- [ ] **Step 1: Failing tests** `specs.test.ts`: every spec (and every builder called with each lab's initial state plus one changed state) passes `validateSpec`; for each builder, `structureKey` is identical across states; `merkleSpec` marks the changed nodes with tone `bad` exactly when the lab's `changed` flag is true (use the lab's baseline vs edited source); `earlyCutoffSpec` marks the downstream link node pruned (non-`bad`) when only a comment changes.
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement** spec modules → PASS.
+- [ ] **Step 4: Labs.** Replace each listed `<svg>` with `FlowDiagram`, wiring `selectedId`/`onSelect` where the lab had clickable nodes; keep all other markup, text and logic. Leave the Internals lab untouched.
+- [ ] **Step 5: Verify** `npm test`, `npm run check` (0/0), `npm run build`; `grep -c "<svg" ` on the six modified labs returns 0.
+- [ ] **Step 6: Commit** `feat: Svelte Flow diagrams for activity, deployment and dependency labs`.
+
+### Task 14: Cleanup, docs and final verification
 
 **Files:**
 - Delete: `src/styles.css` and its import
 - Modify: `README.md`, `CLAUDE.md`
 
+- [ ] **Step 0:** Remove the TEMPORARY prerender 404 allowlist from `vite.config.ts` (all routes now exist; its comment may still say "Task 12"); remove the `.svg-focus`/`.svg-clickable` rules from `app.css` if no longer used.
 - [ ] **Step 1:** Remove `styles.css` import; `grep -rn "class=\"\(box\|two-col\|btn\|chip\|toggle-row\)" src` returns nothing; fix any leftovers.
 - [ ] **Step 2: README:** new structure (levels, routes), commands incl. `npm test`, counts from current data (10 labs, 5 videos, 14 patterns, 5 drills).
-- [ ] **Step 3: CLAUDE.md:** rewrite Commands (add `npm test`) and Architecture (routes, data + lookup, stores, LabRenderer/VideoPlayer reuse, integrity test as guard for cross-references, browser-only rule, progress key).
+- [ ] **Step 3: CLAUDE.md:** rewrite Commands (add `npm test`) and Architecture (routes, data + lookup, stores, LabRenderer/VideoPlayer reuse, Svelte Flow + ELK diagram specs in `src/lib/diagrams/` vs remaining SVG diagrams, integrity test as guard for cross-references, browser-only rule, progress key).
 - [ ] **Step 4: Final verification:** `npm test` all pass; `npm run check` 0 errors and no a11y click/label warnings; `npm run build` prerenders every route (check `build/learn/*/index.html` count = 8, `build/labs/*` = 10, `build/videos/*` = 5). `npm run preview` and at 375px, 768px, 1280px check: home, one topic per level, a lab, a pattern, a video, a drill, toolkit, hands-on, ⌘K, back button, theme toggle, progress after reload, `/learn/nope` 404.
 - [ ] **Step 5: Commit** `docs: update README and CLAUDE.md for redesigned app`.
