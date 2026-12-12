@@ -10,10 +10,12 @@
   import * as Sidebar from '#lib/components/ui/sidebar/index.js';
   import { Toaster } from '#lib/components/ui/sonner/index.js';
   import { breadcrumbsFor } from '#lib/breadcrumbs';
+  import { isFullWidth } from '#lib/layout';
 
   let { children } = $props();
 
   const crumbs = $derived(breadcrumbsFor(page.url.pathname));
+  const fullWidth = $derived(isFullWidth(page.url.pathname));
 </script>
 
 <ModeWatcher defaultMode="dark" />
@@ -24,7 +26,7 @@
   <Sidebar.Inset>
     <TopBar />
     <main class="flex-1 px-4 py-6 md:px-8">
-      <Breadcrumb.Root class="mx-auto mb-4 max-w-4xl">
+      <Breadcrumb.Root class={['mx-auto mb-4', !fullWidth && 'max-w-4xl']}>
         <Breadcrumb.List>
           {#each crumbs as crumb, i (i)}
             {#if i > 0}<Breadcrumb.Separator />{/if}
@@ -38,8 +40,7 @@
           {/each}
         </Breadcrumb.List>
       </Breadcrumb.Root>
-      <!-- Pages needing full width can use a negative-margin wrapper or override max-w-4xl. -->
-      <div class="mx-auto max-w-4xl">
+      <div class={['mx-auto', !fullWidth && 'max-w-4xl']}>
         {@render children()}
       </div>
     </main>
