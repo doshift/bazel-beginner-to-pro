@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { breadcrumbsFor } from './breadcrumbs';
-import { getLab, getTopic } from '#lib/data/lookup';
+import { getLab, getTopic, getVideo } from '#lib/data/lookup';
 import { PATTERNS } from '#lib/data/patterns';
 
 describe('breadcrumbsFor', () => {
@@ -42,5 +42,15 @@ describe('breadcrumbsFor labs and patterns', () => {
   });
   it('unknown detail id falls back to the section', () => {
     expect(breadcrumbsFor('/labs/nope')).toEqual([{ label: 'Home', href: '/' }, { label: 'Labs' }]);
+  });
+});
+
+describe('breadcrumbsFor videos', () => {
+  it('video detail', () => {
+    expect(breadcrumbsFor('/videos/skyframe-cutoff-video')).toEqual([
+      { label: 'Home', href: '/' },
+      { label: 'Videos', href: '/videos' },
+      { label: getVideo('skyframe-cutoff-video')!.title },
+    ]);
   });
 });

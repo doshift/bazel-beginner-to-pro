@@ -10,6 +10,7 @@ import {
   topicsForLevel,
   topicsUsingLab,
   topicsUsingPattern,
+  topicsUsingVideo,
 } from '#lib/navigation';
 
 describe('orderedTopics', () => {
@@ -91,5 +92,17 @@ describe('topicsUsingLab / topicsUsingPattern / labGroups', () => {
       }
     }
     expect(groups.every((g) => g.labs.length > 0)).toBe(true);
+  });
+});
+
+describe('topicsUsingVideo', () => {
+  it('returns topics whose videoId matches, in path order', () => {
+    const topic = orderedTopics().find((t) => t.videoId)!;
+    const r = topicsUsingVideo(topic.videoId!);
+    expect(r.map((t) => t.id)).toContain(topic.id);
+    expect(r.every((t) => t.videoId === topic.videoId)).toBe(true);
+  });
+  it('is empty for an unknown id', () => {
+    expect(topicsUsingVideo('nope')).toEqual([]);
   });
 });

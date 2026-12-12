@@ -4,6 +4,7 @@
   import GateQuiz from '#lib/components/GateQuiz.svelte';
   import LabRenderer from '#lib/components/LabRenderer.svelte';
   import PatternCard from '#lib/components/PatternCard.svelte';
+  import VideoPlayer from '#lib/components/VideoPlayer.svelte';
   import RecommendedBadge from '#lib/components/RecommendedBadge.svelte';
   import { Badge } from '#lib/components/ui/badge/index.js';
   import { Button } from '#lib/components/ui/button/index.js';
@@ -72,16 +73,13 @@
   {#if video}
     <section class="space-y-3" aria-labelledby="watch">
       <h2 id="watch" class="text-xl font-semibold">Watch</h2>
-      <Card.Root>
-        <Card.Header>
-          <Card.Title>
-            <a href="/videos/{video.id}" class="hover:underline">{video.title}</a>
-          </Card.Title>
-          <Card.Description>
-            Animated walkthrough · {Math.round(video.durationSec / 60)} min
-          </Card.Description>
-        </Card.Header>
-      </Card.Root>
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-sm font-medium">{video.title}</p>
+        <Button variant="outline" size="sm" href="/videos/{video.id}">Open full page</Button>
+      </div>
+      {#key video.id}
+        <VideoPlayer videoId={video.id} />
+      {/key}
     </section>
   {/if}
 

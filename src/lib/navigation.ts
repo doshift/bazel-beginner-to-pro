@@ -57,3 +57,8 @@ export function labGroups(): LabGroup[] {
   const levels: (Level | null)[] = [1, 2, 3, 4, null];
   return levels.flatMap((level) => (byLevel.has(level) ? [{ level, labs: byLevel.get(level)! }] : []));
 }
+
+/** Topics (path order) that embed the video. */
+export function topicsUsingVideo(videoId: string): Topic[] {
+  return orderedTopics().filter((t) => t.videoId === videoId);
+}
