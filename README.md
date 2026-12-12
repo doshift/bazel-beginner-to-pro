@@ -1,30 +1,61 @@
-# Bazel 48-Hour Visual Mastery Workbench v4.0 (Svelte 5 + TypeScript)
+# Bazel 48-Hour Visual Mastery
 
-Visual-first, IDE-styled Bazel learning workbench with a **60-FPS Animation Video Studio** (with `.webm` export & optional voice narration), **10 Interactive Visual Labs**, **14 Visual Anti-Patterns vs. Good Patterns**, **5 Timed Whiteboard Drills**, and a real **C++ Make+Bazel Hands-On Sandbox**.
+A static learning app that teaches Bazel as a guided path. It is built with SvelteKit 3, Tailwind v4 and shadcn-svelte, and every route is prerendered.
 
-## Quick Start
+Content: 8 topics in 4 levels, 10 interactive labs, 5 animation videos, 14 anti-pattern vs good-pattern diffs, 5 timed whiteboard drills, 5 triage cards, and a C++ Make + Bazel hands-on project in `hands-on-lab/`.
+
+## Quick start
+
+Node 22 is required (`.nvmrc`).
 
 ```bash
+nvm use
 npm install
 npm run dev
 ```
 
-Type-check & build:
+| Command | What it does |
+|---|---|
+| `npm run dev` | Vite dev server |
+| `npm run build` | Prerender every route to `build/` |
+| `npm run preview` | Serve the built `build/` |
+| `npm run check` | `svelte-kit sync` + `svelte-check` |
+| `npm test` | Vitest (`vitest run`) |
+
+## Learning path
+
+| Level | Focus |
+|---|---|
+| 1 Beginner | Architecture, languages, directory layout, Skyframe DAGs |
+| 2 Intermediate | Caching, hash math, Starlark invariants |
+| 3 Advanced | Embedded platforms, license sandboxes, Make-to-Bazel parity and HIL |
+| 4 Principal | AI-gated migration, BEP observability, whiteboard drills |
+
+Pick a role (architect, lead, developer) to see recommended items first. Press Cmd/Ctrl+K to search topics, labs, patterns, videos and drills. Progress is stored in the browser only.
+
+## Routes
+
+| Route | Content |
+|---|---|
+| `/` | Home: next step, level progress, role picker |
+| `/learn/[topicId]` | One topic (8) with its labs, patterns, video and gate quiz |
+| `/labs`, `/labs/[labId]` | The 10 labs |
+| `/videos`, `/videos/[videoId]` | The 5 animation videos (60 FPS canvas, narration, `.webm` export) |
+| `/patterns`, `/patterns/[patternId]` | The 14 pattern diffs |
+| `/drills`, `/drills/[drillId]` | The 5 timed whiteboard drills |
+| `/toolkit` | `.bazelrc` builder and triage cards |
+| `/hands-on` | Guide to `hands-on-lab/` |
+
+## Diagrams
+
+The 12 C4 and UML-style diagrams (C4 L1-L4, AI gated migration, cache lookup, Make parity, two embedded toolchain views, two Skyframe DAG views, Merkle tree) are data specs in `src/lib/diagrams/`, rendered by Svelte Flow with ELK auto-layout. The Internals-lab pictures and the 14 pattern diffs remain hand-drawn SVG.
+
+## Hands-on lab
+
+`hands-on-lab/` is a standalone C++ project with both Bazel and Make builds. See `hands-on-lab/LAB_GUIDE.md`.
 
 ```bash
-npm run check
-npm run build
+cd hands-on-lab
+bazel test //...
+bazel run //app:ecu_sim
 ```
-
-## Tabs Inside v4.0
-1. **48h Sprint:** Guided Day 1 & Day 2 blocks, progress tracking, Gate Checks, and Skip List.
-2. **Animation Studio (5):** 60-FPS Canvas explainer videos with play/pause, timeline scrubber, speed control, synchronized captions, optional browser narration, and 1-click **Export `.webm` Video**:
-   - *Starlark Language & Bazel File Syntax*
-   - *Skyframe 3-Layer DAG & Early-Cutoff Pruning*
-   - *SHA-256 Merkle Hashing & The Avalanche Miss*
-   - *Bazel AC/CAS vs. Yocto sstate vs. ccache vs. sccache*
-   - *Can You Use ccache Inside Bazel? (Trade-Offs & Wiring)*
-3. **Visual Labs (10):** C4 Blueprint · Languages & Directory Layout · Starlark Syntax · 3-Layer DAGs · Combined Cache & BwoB · Live SHA-256 Merkle Math · Bazel vs. Yocto vs. ccache + Wiring · Embedded Toolchains & FlexLM · Make Parity & SIL/HIL · Gated AI Oracle.
-4. **Patterns (14):** Side-by-side Red vs. Green visual diagrams + toggleable code + audit commands.
-5. **Whiteboard (5):** Timed 5-minute Principal drills with checklists & hidden follow-up probes.
-6. **`.bazelrc` & Triage:** Interactive `.bazelrc` builder + rapid diagnostic cards.
