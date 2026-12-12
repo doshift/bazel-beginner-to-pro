@@ -77,7 +77,7 @@ export function validateSpec(spec: DiagramSpec): string[] {
 export function structureKey(spec: DiagramSpec): string {
   return JSON.stringify([
     spec.direction,
-    spec.nodes.map((n) => [n.id, n.parent ?? null, n.width ?? null, n.height ?? null]),
+    spec.nodes.map((n) => [n.id, n.parent ?? null, n.width ?? null, n.height ?? null, n.pack ?? false]),
     spec.edges.map((e) => [e.id, e.source, e.target])
   ]);
 }
@@ -118,7 +118,8 @@ export function toFlowEdge(edge: DiagramEdge, data?: FlowEdgeData): FlowEdge {
     source: edge.source,
     target: edge.target,
     type: 'diagram',
-    label: edge.label,
+    label: edge.hideLabel ? undefined : edge.label,
+    hidden: edge.hidden ?? false,
     animated: edge.animated ?? false,
     selectable: false,
     focusable: false,
@@ -147,7 +148,9 @@ export async function layoutDiagram(
     'elk.algorithm': 'layered',
     'elk.direction': spec.direction,
     'elk.spacing.nodeNode': '32',
-    'elk.layered.spacing.nodeNodeBetweenLayers': '56'
+    'elk.layered.spacing.nodeNodeBetweenLayers': '56',
+    // Break cycles (retry loops) by reversing the back edge.
+    'elk.layered.cycleBreaking.strategy': 'DEPTH_FIRST'
   };
 
   const toElk = (n: DiagramNode): object => {
@@ -158,6 +161,14 @@ export async function layoutDiagram(
       id: n.id,
       layoutOptions: {
         ...baseOptions,
+        ...(n.pack
+          ? {
+              'elk.algorithm': 'rectpacking',
+              'elk.hierarchyHandling': 'SEPARATE_CHILDREN',
+              'elk.aspectRatio': '3',
+              'elk.spacing.nodeNode': '16'
+            }
+          : {}),
         'elk.padding': GROUP_PADDING,
         'elk.nodeSize.constraints': 'MINIMUM_SIZE',
         'elk.nodeSize.minimum': `(${n.width ?? min.width}, ${n.height ?? 80})`
@@ -171,6 +182,8 @@ export async function layoutDiagram(
     layoutOptions: {
       ...baseOptions,
       'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
+      // Keep declaration order (not supported on nested graphs, so root only).
+      'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
       'elk.edgeLabels.placement': 'CENTER',
       // Report every edge route in root (absolute) coordinates.
       'elk.json.edgeCoords': 'ROOT'

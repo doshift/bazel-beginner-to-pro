@@ -13,6 +13,11 @@ export interface DiagramNode {
   parent?: string;
   width?: number;
   height?: number;
+  /**
+   * On a group: pack its children into a compact grid instead of layering them. For groups whose
+   * children have no connections to each other or to the outside.
+   */
+  pack?: boolean;
   /** Defaults to true. Non-selectable nodes are decorative (not focusable, no onSelect). */
   selectable?: boolean;
 }
@@ -25,6 +30,10 @@ export interface DiagramEdge {
   tone?: Tone;
   dashed?: boolean;
   animated?: boolean;
+  /** Not drawn (label included) but still laid out, so showing it later needs no re-layout. */
+  hidden?: boolean;
+  /** Draw the edge without its label; the label's space is still reserved by the layout. */
+  hideLabel?: boolean;
 }
 
 export interface DiagramSpec {

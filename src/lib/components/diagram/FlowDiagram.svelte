@@ -30,7 +30,7 @@
   /** structureKey of the layout currently shown; null until the first layout finishes. */
   let laidOutKey = $state<string | null>(null);
   let failed = $state(false);
-  const hintId = `diagram-hint-${spec.id}`;
+  const hintId = $derived(`diagram-hint-${spec.id}`);
 
   function fail(error: unknown): void {
     console.error(`Diagram "${spec.id}" failed to load`, error, validateSpec(spec));
@@ -43,7 +43,7 @@
     JSON.stringify([selectedId, spec.nodes.map((n) => [n.id, n.label, n.sublabel, n.tone, n.selectable])])
   );
   const edgeDataSig = $derived(
-    JSON.stringify(spec.edges.map((e) => [e.id, e.label, e.tone, e.dashed, e.animated]))
+    JSON.stringify(spec.edges.map((e) => [e.id, e.label, e.tone, e.dashed, e.animated, e.hidden, e.hideLabel]))
   );
 
   setDiagramSelect((id) => onSelect?.(id));
