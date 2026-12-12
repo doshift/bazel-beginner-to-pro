@@ -22,6 +22,8 @@ export const SKIP_LIST: { topic: string; reason: string }[] = [
 export const SPRINT_STEPS: SprintStep[] = [
   {
     id: 'd1-b1-foundations',
+    level: 1,
+    roles: ['architect', 'developer'],
     day: 1,
     blockNumber: 1,
     durationLabel: '1.5 hrs',
@@ -62,6 +64,8 @@ export const SPRINT_STEPS: SprintStep[] = [
   },
   {
     id: 'd1-b2-skyframe-dags',
+    level: 1,
+    roles: ['architect', 'developer'],
     day: 1,
     blockNumber: 2,
     durationLabel: '2.0 hrs',
@@ -96,6 +100,8 @@ export const SPRINT_STEPS: SprintStep[] = [
   },
   {
     id: 'd1-b3-caching-bwob',
+    level: 2,
+    roles: ['lead', 'developer'],
     day: 1,
     blockNumber: 3,
     durationLabel: '2.5 hrs',
@@ -137,6 +143,8 @@ export const SPRINT_STEPS: SprintStep[] = [
   },
   {
     id: 'd1-b4-starlark-invariants',
+    level: 2,
+    roles: ['lead', 'developer'],
     day: 1,
     blockNumber: 4,
     durationLabel: '2.0 hrs',
@@ -166,6 +174,8 @@ export const SPRINT_STEPS: SprintStep[] = [
   },
   {
     id: 'd2-b1-embedded-platforms',
+    level: 3,
+    roles: ['architect'],
     day: 2,
     blockNumber: 1,
     durationLabel: '2.0 hrs',
@@ -197,6 +207,8 @@ export const SPRINT_STEPS: SprintStep[] = [
   },
   {
     id: 'd2-b2-make-parity-hil',
+    level: 3,
+    roles: ['architect', 'lead'],
     day: 2,
     blockNumber: 2,
     durationLabel: '2.5 hrs',
@@ -231,6 +243,8 @@ export const SPRINT_STEPS: SprintStep[] = [
   },
   {
     id: 'd2-b3-ai-bep-observability',
+    level: 4,
+    roles: ['architect', 'lead'],
     day: 2,
     blockNumber: 3,
     durationLabel: '1.5 hrs',
@@ -259,6 +273,8 @@ export const SPRINT_STEPS: SprintStep[] = [
   },
   {
     id: 'd2-b4-whiteboard-drills',
+    level: 4,
+    roles: ['architect'],
     day: 2,
     blockNumber: 4,
     durationLabel: '2.0 hrs',

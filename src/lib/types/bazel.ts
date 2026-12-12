@@ -52,9 +52,14 @@ export interface GateQuestion {
   explanation: string;
 }
 
+export type Level = 1 | 2 | 3 | 4;
+export type Role = 'architect' | 'lead' | 'developer';
+
 export interface SprintStep {
   id: string;
   day: 1 | 2;
+  level: Level;
+  roles: Role[];
   blockNumber: number;
   durationLabel: string;
   title: string;
@@ -67,10 +72,13 @@ export interface SprintStep {
   gateQuestion: GateQuestion;
 }
 
+export type Topic = SprintStep;
+
 export interface PatternEntry {
   id: string;
   title: string;
   category: PatternCategory;
+  roles: Role[];
   severity: PatternSeverity;
   diagramKind: VisualDiagramKind;
   oneLiner: string;
@@ -95,6 +103,7 @@ export interface WhiteboardDrill {
   title: string;
   timeMinutes: number;
   labId: VisualLabId;
+  roles: Role[];
   prompt: string;
   mustDrawChecklist: string[];
   principalProbes: { question: string; crispAnswer: string }[];

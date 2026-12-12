@@ -7,6 +7,7 @@ export const WHITEBOARD_DRILLS: WhiteboardDrill[] = [
     title: 'Skyframe & The 3 Layered DAGs',
     timeMinutes: 5,
     labId: 'skyframe-dags',
+    roles: ['architect'],
     prompt: 'Draw how Bazel turns BUILD files into compiled binaries and explain what happens internally when a developer adds a comment to one C++ file.',
     mustDrawChecklist: [
       '3 distinct DAGs: Target Graph (query) -> Configured Target Graph (cquery) -> Bipartite Action/Artifact Graph (aquery)',
@@ -31,6 +32,7 @@ export const WHITEBOARD_DRILLS: WhiteboardDrill[] = [
     title: 'Combined Cache, AC/CAS & Build without the Bytes',
     timeMinutes: 5,
     labId: 'cache-bwob',
+    roles: ['architect'],
     prompt: 'Architect a caching strategy for hybrid developers and CI so local misses fall back to remote cache without cache poisoning or VPN bottlenecks.',
     mustDrawChecklist: [
       'Two-store model: Action Cache (action digest -> ActionResult metadata) + CAS (content SHA-256 -> blobs)',
@@ -55,6 +57,7 @@ export const WHITEBOARD_DRILLS: WhiteboardDrill[] = [
     title: 'Embedded Cross-Compilation & Proprietary License Isolation',
     timeMinutes: 5,
     labId: 'embedded-toolchains',
+    roles: ['architect'],
     prompt: 'Design Bazel cross-compilation for multi-variant automotive ECUs using proprietary FlexLM-licensed compilers and dynamic ARXML/Simulink code generators.',
     mustDrawChecklist: [
       'Execution Platform (Linux x86_64 CI/RBE) vs Target Platform (ECU ARM R52 / TriCore)',
@@ -75,6 +78,7 @@ export const WHITEBOARD_DRILLS: WhiteboardDrill[] = [
     title: 'Make-to-Bazel Shadow Parity, ISO 26262 & SIL/HIL Split',
     timeMinutes: 5,
     labId: 'make-parity-hil',
+    roles: ['architect'],
     prompt: 'Walk through migrating 100+ safety-critical Make repositories to Bazel without halting vehicle programs, proving build parity and compliance.',
     mustDrawChecklist: [
       '3 Phases: (1) Toolchain & Assessment -> (2) High-pain Pilot + Time-Boxed Shadow Parity -> (3) Cutover + Hard Makefile Deletion',
@@ -95,6 +99,7 @@ export const WHITEBOARD_DRILLS: WhiteboardDrill[] = [
     title: 'Deterministically Gated AI Migration & Executive ROI Dashboard',
     timeMinutes: 5,
     labId: 'ai-gated-migration',
+    roles: ['architect'],
     prompt: 'How would you use AI coding agents and code intelligence to accelerate Bazel migration and CI triage—and prove measurable ROI to leadership?',
     mustDrawChecklist: [
       'Deterministic Grounding: Extract real sources/includes/flags via AST & compile_commands.json (never raw Makefile text alone)',
