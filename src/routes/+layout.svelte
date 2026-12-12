@@ -1,7 +1,5 @@
 <script lang="ts">
   import '../app.css';
-  // Temporary: keeps the moved lab components styled until they are restyled.
-  import '../styles.css';
   import { onMount } from 'svelte';
   import { ModeWatcher } from 'mode-watcher';
   import { page } from '$app/state';
