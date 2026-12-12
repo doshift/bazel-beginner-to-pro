@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Private by default; only //app can consume fixed_point!
+package(default_visibility = ["//visibility:private"])
+
+cc_library(
+    name = "fixed_point",
+    srcs = ["fixed_point.cc"],
+    hdrs = ["fixed_point.h"],
+    visibility = ["//app:__pkg__"],
+)

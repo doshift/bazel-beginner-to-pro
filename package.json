@@ -1,0 +1,21 @@
+{
+  "name": "bazel-mastery-svelte",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Visual-first 48-Hour Bazel Mastery Workbench v4.0 (Svelte 5 + TypeScript): Interactive 60-FPS Animation Video Studio (with WebM video export & voiceover), Starlark language & syntax guide, Bazel vs Yocto sstate vs ccache/sccache comparison, ccache-in-Bazel wiring guide, 10 Visual Labs, 14 Anti-Pattern vs Good Pattern diffs, 5 timed whiteboard drills, and a bundled C++ Make+Bazel hands-on lab.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "svelte": "^5.20.0",
+    "svelte-check": "^4.1.4",
+    "tslib": "^2.8.1",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
+  }
+}

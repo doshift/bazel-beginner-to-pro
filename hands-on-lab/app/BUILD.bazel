@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_test")
+
+cc_binary(
+    name = "ecu_sim",
+    srcs = ["main.cc"],
+    deps = ["//math:fixed_point"],
+)
+
+cc_test(
+    name = "ecu_test",
+    srcs = ["ecu_test.cc"],
+    deps = ["//math:fixed_point"],
+)
