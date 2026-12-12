@@ -24,7 +24,7 @@
 <Handle type="target" position={targetPosition} isConnectable={false} class="diagram-handle" aria-hidden="true" />
 {#if data.selectable}
   <div
-    class="diagram-node selectable"
+    class="diagram-node selectable nokey"
     class:selected={data.selected}
     style:--tone={color}
     style:background={TONE_FILL[data.tone]}

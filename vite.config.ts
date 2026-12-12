@@ -11,6 +11,11 @@ export default defineConfig({
       adapter: adapter(),
     }),
   ],
+  build: {
+    // Only the lazily loaded elkjs chunk (~1.46 MB, loaded when a diagram mounts) exceeds the
+    // default 500 kB; raise the limit just above it so the build output stays clean.
+    chunkSizeWarningLimit: 1600,
+  },
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',

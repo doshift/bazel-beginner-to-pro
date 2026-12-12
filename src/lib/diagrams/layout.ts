@@ -207,7 +207,8 @@ export async function layoutDiagram(
       draggable: false,
       connectable: false,
       selectable: false,
-      focusable: false
+      focusable: false,
+      ariaRole: 'group'
     });
     for (const child of elkNode.children ?? []) visit(child, elkNode.id);
   };

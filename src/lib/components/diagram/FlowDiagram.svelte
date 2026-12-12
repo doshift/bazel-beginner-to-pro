@@ -2,7 +2,7 @@
   import '@xyflow/svelte/dist/style.css';
   import { onMount, untrack } from 'svelte';
   import { Controls, SvelteFlow, type EdgeTypes, type NodeTypes } from '@xyflow/svelte';
-  import { layoutDiagram, patchEdgeData, patchNodeData, structureKey, type ElkLike } from '#lib/diagrams/layout';
+  import { layoutDiagram, patchEdgeData, patchNodeData, structureKey, validateSpec, type ElkLike } from '#lib/diagrams/layout';
   import type { DiagramSpec, FlowEdge, FlowNode } from '#lib/diagrams/types';
   import DiagramNode from './DiagramNode.svelte';
   import GroupNode from './GroupNode.svelte';
@@ -29,6 +29,13 @@
   let edges = $state.raw<FlowEdge[]>([]);
   /** structureKey of the layout currently shown; null until the first layout finishes. */
   let laidOutKey = $state<string | null>(null);
+  let failed = $state(false);
+  const hintId = `diagram-hint-${spec.id}`;
+
+  function fail(error: unknown): void {
+    console.error(`Diagram "${spec.id}" failed to load`, error, validateSpec(spec));
+    failed = true;
+  }
 
   const key = $derived(structureKey(spec));
   // Signatures of the non-structural data, read deeply so in-place spec changes are noticed too.
@@ -51,9 +58,13 @@
 
   onMount(() => {
     let cancelled = false;
-    import('elkjs/lib/elk.bundled.js').then(({ default: ELK }) => {
-      if (!cancelled) elk = new ELK();
-    });
+    import('elkjs/lib/elk.bundled.js')
+      .then(({ default: ELK }) => {
+        if (!cancelled) elk = new ELK();
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) fail(error);
+      });
     return () => {
       cancelled = true;
     };
@@ -68,14 +79,19 @@
     layoutDiagram(
       untrack(() => spec),
       engine
-    ).then((result) => {
-      if (stale) return;
-      untrack(() => {
-        nodes = patchNodeData(result.nodes, spec, selectedId ?? null);
-        edges = patchEdgeData(result.edges, spec);
+    )
+      .then((result) => {
+        if (stale) return;
+        untrack(() => {
+          nodes = patchNodeData(result.nodes, spec, selectedId ?? null);
+          edges = patchEdgeData(result.edges, spec);
+        });
+        failed = false;
+        laidOutKey = k;
+      })
+      .catch((error: unknown) => {
+        if (!stale) fail(error);
       });
-      laidOutKey = k;
-    });
     return () => {
       stale = true;
     };
@@ -100,8 +116,17 @@
   });
 </script>
 
-<div class="diagram-flow" role="region" aria-label={spec.title} style:height="{height}px">
-  {#if laidOutKey !== null}
+<div
+  class="diagram-flow"
+  role="region"
+  aria-label={spec.title}
+  aria-describedby={hintId}
+  style:height="{height}px"
+>
+  <span id={hintId} class="sr-only">Press Enter or Space on a node to inspect it.</span>
+  {#if failed}
+    <div class="placeholder error" role="alert">Diagram failed to load</div>
+  {:else if laidOutKey !== null}
     {#key laidOutKey}
       <SvelteFlow
         bind:nodes
@@ -135,6 +160,18 @@
   .diagram-flow {
     position: relative;
     width: 100%;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .placeholder.error {
+    color: #f85149;
+    border-color: #f85149;
   }
   .placeholder {
     height: 100%;
