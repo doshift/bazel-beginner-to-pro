@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from '#lib/components/ui/button/index.js';
   type Mode = 'layers' | 'sim';
   type Layer = 'target' | 'configured' | 'action';
   type Scenario = 'clean' | 'logic_edit' | 'comment_edit' | 'sibling_build';
@@ -55,29 +56,29 @@
   const activeSim = $derived(scenarioMeta[scenario]);
 </script>
 
-<div class="diagram-stage">
-  <div class="diagram-toolbar">
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="btn {mode === 'sim' ? 'btn-primary' : ''}" onclick={() => (mode = 'sim')}>
+<div class="mb-4 rounded-md border border-border bg-background p-3.5">
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+    <div class="flex gap-1.5 flex-wrap">
+      <Button type="button" onclick={() => (mode = 'sim')} size="sm" variant={mode === 'sim' ? 'default' : 'outline'}>
         Skyframe Early-Cutoff Simulator
-      </button>
-      <button type="button" class="btn {mode === 'layers' ? 'btn-primary' : ''}" onclick={() => (mode = 'layers')}>
+      </Button>
+      <Button type="button" onclick={() => (mode = 'layers')} size="sm" variant={mode === 'layers' ? 'default' : 'outline'}>
         Compare The 3 DAG Layers
-      </button>
+      </Button>
     </div>
 
     {#if mode === 'sim'}
-      <div style="display:flex; gap:5px; flex-wrap:wrap;">
-        <button type="button" class="chip {scenario === 'clean' ? 'active' : ''}" onclick={() => (scenario = 'clean')}>No Edit</button>
-        <button type="button" class="chip {scenario === 'logic_edit' ? 'active' : ''}" onclick={() => (scenario = 'logic_edit')}>Edit math.cc Logic</button>
-        <button type="button" class="chip {scenario === 'comment_edit' ? 'active' : ''}" onclick={() => (scenario = 'comment_edit')}>Comment Only (Early Cutoff)</button>
-        <button type="button" class="chip {scenario === 'sibling_build' ? 'active' : ''}" onclick={() => (scenario = 'sibling_build')}>Edit Sibling BUILD</button>
+      <div class="flex gap-[5px] flex-wrap">
+        <Button type="button" onclick={() => (scenario = 'clean')} size="xs" variant={scenario === 'clean' ? 'default' : 'outline'}>No Edit</Button>
+        <Button type="button" onclick={() => (scenario = 'logic_edit')} size="xs" variant={scenario === 'logic_edit' ? 'default' : 'outline'}>Edit math.cc Logic</Button>
+        <Button type="button" onclick={() => (scenario = 'comment_edit')} size="xs" variant={scenario === 'comment_edit' ? 'default' : 'outline'}>Comment Only (Early Cutoff)</Button>
+        <Button type="button" onclick={() => (scenario = 'sibling_build')} size="xs" variant={scenario === 'sibling_build' ? 'default' : 'outline'}>Edit Sibling BUILD</Button>
       </div>
     {:else}
-      <div style="display:flex; gap:5px;">
-        <button type="button" class="chip {layer === 'target' ? 'active' : ''}" onclick={() => (layer = 'target')}>1. Target (query)</button>
-        <button type="button" class="chip {layer === 'configured' ? 'active' : ''}" onclick={() => (layer = 'configured')}>2. Configured (cquery)</button>
-        <button type="button" class="chip {layer === 'action' ? 'active' : ''}" onclick={() => (layer = 'action')}>3. Action (aquery)</button>
+      <div class="flex gap-[5px]">
+        <Button type="button" onclick={() => (layer = 'target')} size="xs" variant={layer === 'target' ? 'default' : 'outline'}>1. Target (query)</Button>
+        <Button type="button" onclick={() => (layer = 'configured')} size="xs" variant={layer === 'configured' ? 'default' : 'outline'}>2. Configured (cquery)</Button>
+        <Button type="button" onclick={() => (layer = 'action')} size="xs" variant={layer === 'action' ? 'default' : 'outline'}>3. Action (aquery)</Button>
       </div>
     {/if}
   </div>
@@ -142,9 +143,9 @@
       <text x="781" y="185" fill={strokeFor(st.act_test)} font-size="9.5" font-family="monospace" text-anchor="middle">{labelFor(st.act_test)}</text>
     </svg>
 
-    <div class="inspector-bar">
-      <div style="font-weight:600; margin-bottom:4px;">{activeSim.title}</div>
-      <div style="color:var(--text-secondary); font-size:13px;">{activeSim.summary}</div>
+    <div class="mt-3 rounded border border-l-[3px] border-border border-l-primary bg-card px-3.5 py-3">
+      <div class="font-semibold mb-1">{activeSim.title}</div>
+      <div class="text-muted-foreground text-[13px]">{activeSim.summary}</div>
     </div>
   {:else}
     <svg viewBox="0 0 860 255" class="diagram-svg" role="img" aria-label="Three Bazel DAG Layers">

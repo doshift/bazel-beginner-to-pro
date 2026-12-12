@@ -1,4 +1,9 @@
 <script lang="ts">
+  import { Button } from '#lib/components/ui/button/index.js';
+  import { Input } from '#lib/components/ui/input/index.js';
+  import { Textarea } from '#lib/components/ui/textarea/index.js';
+  import { Badge } from '#lib/components/ui/badge/index.js';
+  import { activateOnKey } from '#lib/a11y';
   import { digestOf, hammingDistanceHex, type Digest } from '#lib/utils/sha256';
   import CodeBlock from '#lib/components/CodeBlock.svelte';
 
@@ -175,30 +180,30 @@
 </script>
 
 <!-- Mathematical Formulas Strip -->
-<div class="two-col" style="margin-bottom:12px;">
-  <div class="box" style="margin-bottom:0; border-left:3px solid var(--accent);">
-    <div class="box-title" style="color:var(--accent);">1. Digest Tuple & Birthday Collision Bound</div>
-    <div style="font-family:var(--font-mono); font-size:12px; color:#e8ecf3; margin-bottom:4px;">
+<div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2 mb-3">
+  <div class="rounded-md border border-border bg-card px-3.5 py-3 text-card-foreground mb-0 border-l-[3px] border-l-primary">
+    <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-primary">1. Digest Tuple & Birthday Collision Bound</div>
+    <div class="font-mono text-[12px] text-[#e8ecf3] mb-1">
       D(m) = (SHA256(m), |m|) · 256-bit space = 2²⁵⁶ ≈ 1.15 × 10⁷⁷
     </div>
-    <div style="font-size:12px; color:var(--text-secondary);">
+    <div class="text-[12px] text-muted-foreground">
       Even with <strong>n = 10¹²</strong> cached artifacts: <code>P(collision) ≈ n² / 2²⁵⁷ ≈ 4.3 × 10⁻⁵⁴</code> — safer than ECC RAM bit flips.
     </div>
   </div>
 
-  <div class="box" style="margin-bottom:0; border-left:3px solid {compileHit ? 'var(--good)' : 'var(--bad)'};">
-    <div class="box-title" style="color:{compileHit ? 'var(--good)' : 'var(--bad)'};">2. Live Avalanche Effect & Lookup Verdict</div>
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-family:var(--font-mono); font-size:12px;">
+  <div class="mb-0 rounded-md border border-l-[3px] border-border bg-card px-3.5 py-3 text-card-foreground {compileHit ? 'border-l-[#3fb950]' : 'border-l-[#f85149]'}">
+    <div class="mb-2 font-mono text-[11px] uppercase tracking-wide {compileHit ? 'text-[#3fb950]' : 'text-[#f85149]'}">2. Live Avalanche Effect & Lookup Verdict</div>
+    <div class="flex justify-between items-center gap-2 font-mono text-[12px]">
       <span>Hamming Diff: <strong>{flippedBits}/256 bits ({flippedPct}%)</strong></span>
-      <span class="badge {compileHit ? 'badge-good' : 'badge-bad'}">
+      <Badge variant="outline" class={compileHit ? 'rounded-[3px] font-mono text-[10.5px] uppercase border-emerald-500/45 bg-emerald-500/15 text-emerald-400' : 'rounded-[3px] font-mono text-[10.5px] uppercase border-red-500/45 bg-red-500/15 text-red-400'}>
         AC[D_action]: {compileHit ? 'CACHE HIT' : 'CACHE MISS'}
-      </span>
+      </Badge>
     </div>
-    <div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">
+    <div class="text-[12px] text-muted-foreground mt-1">
       {#if compileHit}
         All 256 bits match Baseline — <strong>0 bytes uploaded, 0 actions run</strong>.
       {:else if earlyCutoffTriggered}
-        <strong style="color:var(--good);">EARLY CUTOFF!</strong> Compile missed, but output <code>fixed_point.o</code> hash stayed identical → <strong>CppLink is a CACHE HIT!</strong>
+        <strong class="text-[#3fb950]">EARLY CUTOFF!</strong> Compile missed, but output <code>fixed_point.o</code> hash stayed identical → <strong>CppLink is a CACHE HIT!</strong>
       {:else}
         Single input difference scrambled ~50% of Action Digest bits → <strong>Compile & Link MISS</strong> (unchanged <code>toolchain/</code> subtree NOT re-uploaded).
       {/if}
@@ -207,16 +212,16 @@
 </div>
 
 <!-- Interactive Merkle Tree Stage -->
-<div class="diagram-stage">
-  <div class="diagram-toolbar">
-    <div style="display:flex; gap:5px; flex-wrap:wrap;">
-      <button type="button" class="chip" onclick={() => applyPreset('baseline')}>1. Baseline (HIT)</button>
-      <button type="button" class="chip" onclick={() => applyPreset('comment')}>2. Add Comment (Early Cutoff)</button>
-      <button type="button" class="chip" onclick={() => applyPreset('logic')}>3. Change Logic (Full Miss)</button>
-      <button type="button" class="chip" onclick={() => applyPreset('leak_path')}>4. Leak Dev PATH (Avalanche)</button>
-      <button type="button" class="chip" onclick={() => applyPreset('flag_o3')}>5. Flip -O3 Flag</button>
+<div class="mb-4 rounded-md border border-border bg-background p-3.5">
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+    <div class="flex gap-[5px] flex-wrap">
+      <Button type="button" onclick={() => applyPreset('baseline')} size="xs" variant="outline">1. Baseline (HIT)</Button>
+      <Button type="button" onclick={() => applyPreset('comment')} size="xs" variant="outline">2. Add Comment (Early Cutoff)</Button>
+      <Button type="button" onclick={() => applyPreset('logic')} size="xs" variant="outline">3. Change Logic (Full Miss)</Button>
+      <Button type="button" onclick={() => applyPreset('leak_path')} size="xs" variant="outline">4. Leak Dev PATH (Avalanche)</Button>
+      <Button type="button" onclick={() => applyPreset('flag_o3')} size="xs" variant="outline">5. Flip -O3 Flag</Button>
     </div>
-    <span class="badge badge-accent">Real SHA-256 · Click any node for raw payload</span>
+    <Badge variant="outline" class="rounded-[3px] font-mono text-[10.5px] uppercase border-primary/45 bg-primary/15 text-primary">Real SHA-256 · Click any node for raw payload</Badge>
   </div>
 
   <svg viewBox="0 0 880 315" class="diagram-svg" role="img" aria-label="4-Layer SHA-256 Merkle Tree and Action Digest">
@@ -238,7 +243,7 @@
     <line x1="762" y1="185" x2="762" y2="215" stroke={stroke(nodes.link.changed, earlyCutoffTriggered)} stroke-width="2.2" stroke-dasharray={earlyCutoffTriggered ? '5 3' : 'none'} />
 
     <!-- L1: fixed_point.cc -->
-    <g class="svg-clickable" onclick={() => (selectedNodeId = 'cc')}>
+    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="fixed_point.cc" onclick={() => (selectedNodeId = 'cc')} onkeydown={activateOnKey(() => (selectedNodeId = 'cc'))}>
       <rect x="15" y="38" width="170" height="62" rx="5" fill={fill(nodes.cc.changed)} stroke={stroke(nodes.cc.changed)} stroke-width={selectedNodeId === 'cc' ? '2.8' : '1.8'} />
       <text x="100" y="59" fill="#fff" font-size="11.5" font-weight="600" text-anchor="middle">fixed_point.cc</text>
       <text x="100" y="77" fill={stroke(nodes.cc.changed)} font-size="10" font-family="monospace" text-anchor="middle">{nodes.cc.digest.hash.slice(0, 12)}…</text>
@@ -246,7 +251,7 @@
     </g>
 
     <!-- L1: fixed_point.h -->
-    <g class="svg-clickable" onclick={() => (selectedNodeId = 'h')}>
+    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="fixed_point.h" onclick={() => (selectedNodeId = 'h')} onkeydown={activateOnKey(() => (selectedNodeId = 'h'))}>
       <rect x="15" y="116" width="170" height="62" rx="5" fill={fill(false)} stroke={stroke(false)} stroke-width={selectedNodeId === 'h' ? '2.8' : '1.8'} />
       <text x="100" y="137" fill="#fff" font-size="11.5" font-weight="600" text-anchor="middle">fixed_point.h</text>
       <text x="100" y="155" fill="#3fb950" font-size="10" font-family="monospace" text-anchor="middle">{nodes.h.digest.hash.slice(0, 12)}…</text>
@@ -254,7 +259,7 @@
     </g>
 
     <!-- L2: Dir(math) -->
-    <g class="svg-clickable" onclick={() => (selectedNodeId = 'mathDir')}>
+    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Dir(&quot;math&quot;) [sorted]" onclick={() => (selectedNodeId = 'mathDir')} onkeydown={activateOnKey(() => (selectedNodeId = 'mathDir'))}>
       <rect x="220" y="72" width="175" height="66" rx="5" fill={fill(nodes.mathDir.changed)} stroke={stroke(nodes.mathDir.changed)} stroke-width={selectedNodeId === 'mathDir' ? '2.8' : '1.8'} />
       <text x="307" y="94" fill="#fff" font-size="11.5" font-weight="600" text-anchor="middle">Dir("math") [sorted]</text>
       <text x="307" y="112" fill={stroke(nodes.mathDir.changed)} font-size="10" font-family="monospace" text-anchor="middle">{nodes.mathDir.digest.hash.slice(0, 12)}…</text>
@@ -262,7 +267,7 @@
     </g>
 
     <!-- L2: Dir(toolchain) -->
-    <g class="svg-clickable" onclick={() => (selectedNodeId = 'tc')}>
+    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Dir(&quot;toolchain&quot;)" onclick={() => (selectedNodeId = 'tc')} onkeydown={activateOnKey(() => (selectedNodeId = 'tc'))}>
       <rect x="220" y="195" width="175" height="66" rx="5" fill={fill(false)} stroke={stroke(false)} stroke-width={selectedNodeId === 'tc' ? '2.8' : '1.8'} />
       <text x="307" y="217" fill="#fff" font-size="11.5" font-weight="600" text-anchor="middle">Dir("toolchain")</text>
       <text x="307" y="235" fill="#3fb950" font-size="10" font-family="monospace" text-anchor="middle">{nodes.tc.digest.hash.slice(0, 12)}…</text>
@@ -270,7 +275,7 @@
     </g>
 
     <!-- L3: Input Root -->
-    <g class="svg-clickable" onclick={() => (selectedNodeId = 'rootDir')}>
+    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="D_input_root" onclick={() => (selectedNodeId = 'rootDir')} onkeydown={activateOnKey(() => (selectedNodeId = 'rootDir'))}>
       <rect x="435" y="72" width="185" height="68" rx="6" fill={fill(nodes.rootDir.changed)} stroke={stroke(nodes.rootDir.changed)} stroke-width={selectedNodeId === 'rootDir' ? '2.8' : '2'} />
       <text x="527" y="95" fill="#fff" font-size="12" font-weight="600" text-anchor="middle">D_input_root</text>
       <text x="527" y="113" fill={stroke(nodes.rootDir.changed)} font-size="10" font-family="monospace" text-anchor="middle">{nodes.rootDir.digest.hash.slice(0, 14)}…</text>
@@ -278,7 +283,7 @@
     </g>
 
     <!-- L3: Command Digest -->
-    <g class="svg-clickable" onclick={() => (selectedNodeId = 'cmd')}>
+    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="D_cmd (Command)" onclick={() => (selectedNodeId = 'cmd')} onkeydown={activateOnKey(() => (selectedNodeId = 'cmd'))}>
       <rect x="435" y="192" width="185" height="72" rx="6" fill={fill(nodes.cmd.changed)} stroke={stroke(nodes.cmd.changed)} stroke-width={selectedNodeId === 'cmd' ? '2.8' : '2'} />
       <text x="527" y="214" fill="#fff" font-size="12" font-weight="600" text-anchor="middle">D_cmd (Command)</text>
       <text x="527" y="232" fill={stroke(nodes.cmd.changed)} font-size="10" font-family="monospace" text-anchor="middle">{nodes.cmd.digest.hash.slice(0, 14)}…</text>
@@ -286,7 +291,7 @@
     </g>
 
     <!-- L4: Final Action Digest -->
-    <g class="svg-clickable" onclick={() => (selectedNodeId = 'action')}>
+    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="D_action (CppCompile)" onclick={() => (selectedNodeId = 'action')} onkeydown={activateOnKey(() => (selectedNodeId = 'action'))}>
       <rect x="665" y="102" width="200" height="82" rx="6" fill={fill(nodes.action.changed)} stroke={stroke(nodes.action.changed)} stroke-width={selectedNodeId === 'action' ? '3' : '2.2'} />
       <text x="765" y="124" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">ACTION CACHE KEY</text>
       <text x="765" y="143" fill="#fff" font-size="12.5" font-weight="700" text-anchor="middle">D_action (CppCompile)</text>
@@ -295,7 +300,7 @@
     </g>
 
     <!-- Downstream CppLink -->
-    <g class="svg-clickable" onclick={() => (selectedNodeId = 'link')}>
+    <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Downstream CppLink" onclick={() => (selectedNodeId = 'link')} onkeydown={activateOnKey(() => (selectedNodeId = 'link'))}>
       <rect x="665" y="215" width="200" height="72" rx="6" fill={fill(nodes.link.changed, earlyCutoffTriggered)} stroke={stroke(nodes.link.changed, earlyCutoffTriggered)} stroke-width={selectedNodeId === 'link' ? '2.8' : '2'} />
       <text x="765" y="237" fill="#fff" font-size="12" font-weight="600" text-anchor="middle">Downstream CppLink</text>
       <text x="765" y="255" fill={stroke(nodes.link.changed, earlyCutoffTriggered)} font-size="10" font-family="monospace" text-anchor="middle">{nodes.link.digest.hash.slice(0, 14)}…</text>
@@ -307,51 +312,46 @@
 </div>
 
 <!-- Live Controls + Canonical Payload Inspector -->
-<div class="two-col">
-  <div class="box">
-    <div class="box-title">Live Input Controls (Edit Anything to Watch SHA-256 Cascade)</div>
-    <div style="margin-bottom:8px;">
-      <label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:4px;">math/fixed_point.cc</label>
-      <textarea
-        class="search-input"
-        rows="3"
-        style="font-family:var(--font-mono); font-size:11.5px; resize:vertical;"
-        bind:value={sourceCode}
-      ></textarea>
+<div class="mb-3.5 grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+  <div class="mb-3.5 rounded-md border border-border bg-card px-3.5 py-3 text-card-foreground">
+    <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-muted-foreground">Live Input Controls (Edit Anything to Watch SHA-256 Cascade)</div>
+    <div class="mb-2">
+      <label for="hash-source-code" class="mb-1 block text-[11.5px] text-muted-foreground">math/fixed_point.cc</label>
+      <Textarea id="hash-source-code" class="resize-y font-mono text-[11.5px]" rows={3} bind:value={sourceCode} />
     </div>
 
-    <div style="margin-bottom:8px;">
-      <label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:4px;">PATH Environment Variable (try leaking /Users/dev)</label>
-      <input class="search-input" type="text" style="font-family:var(--font-mono); font-size:11.5px;" bind:value={pathEnv} />
+    <div class="mb-2">
+      <label for="hash-path-env" class="mb-1 block text-[11.5px] text-muted-foreground">PATH Environment Variable (try leaking /Users/dev)</label>
+      <Input id="hash-path-env" class="font-mono text-[11.5px]" type="text" bind:value={pathEnv} />
     </div>
 
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-      <button type="button" class="chip {optFlag === '-O2' ? 'active' : ''}" onclick={() => (optFlag = '-O2')}>Flag: -O2</button>
-      <button type="button" class="chip {optFlag === '-O3' ? 'active' : ''}" onclick={() => (optFlag = '-O3')}>Flag: -O3</button>
-      <button type="button" class="chip {platformArch === 'linux-x86_64' ? 'active' : ''}" onclick={() => (platformArch = 'linux-x86_64')}>linux-x86_64</button>
-      <button type="button" class="chip {platformArch === 'darwin-arm64' ? 'active' : ''}" onclick={() => (platformArch = 'darwin-arm64')}>darwin-arm64</button>
+    <div class="flex gap-2 flex-wrap mt-2">
+      <Button type="button" onclick={() => (optFlag = '-O2')} size="xs" variant={optFlag === '-O2' ? 'default' : 'outline'}>Flag: -O2</Button>
+      <Button type="button" onclick={() => (optFlag = '-O3')} size="xs" variant={optFlag === '-O3' ? 'default' : 'outline'}>Flag: -O3</Button>
+      <Button type="button" onclick={() => (platformArch = 'linux-x86_64')} size="xs" variant={platformArch === 'linux-x86_64' ? 'default' : 'outline'}>linux-x86_64</Button>
+      <Button type="button" onclick={() => (platformArch = 'darwin-arm64')} size="xs" variant={platformArch === 'darwin-arm64' ? 'default' : 'outline'}>darwin-arm64</Button>
     </div>
   </div>
 
-  <div class="box">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-      <div class="box-title" style="margin:0;">Canonical Payload Fed Into SHA-256: {activeNode.label}</div>
-      <span class="badge {activeNode.changed ? 'badge-bad' : 'badge-good'}">{activeNode.layer}</span>
+  <div class="mb-3.5 rounded-md border border-border bg-card px-3.5 py-3 text-card-foreground">
+    <div class="flex justify-between items-center mb-1.5">
+      <div class="font-mono text-[11px] uppercase tracking-wide text-muted-foreground m-0">Canonical Payload Fed Into SHA-256: {activeNode.label}</div>
+      <Badge variant="outline" class={activeNode.changed ? 'rounded-[3px] font-mono text-[10.5px] uppercase border-red-500/45 bg-red-500/15 text-red-400' : 'rounded-[3px] font-mono text-[10.5px] uppercase border-emerald-500/45 bg-emerald-500/15 text-emerald-400'}>{activeNode.layer}</Badge>
     </div>
     <CodeBlock
       variant={activeNode.changed ? 'bad' : 'good'}
       filename={`SHA256 = ${activeNode.digest.hash} (${activeNode.digest.sizeBytes} B)`}
       code={activeNode.payload}
     />
-    <div style="display:flex; gap:6px; margin-top:8px;">
-      <button type="button" class="chip {showLookupDetails === 'reapi' ? 'active' : ''}" onclick={() => (showLookupDetails = 'reapi')}>
+    <div class="flex gap-1.5 mt-2">
+      <Button type="button" onclick={() => (showLookupDetails = 'reapi')} size="xs" variant={showLookupDetails === 'reapi' ? 'default' : 'outline'}>
         Remote/Disk Lookup (AC + CAS)
-      </button>
-      <button type="button" class="chip {showLookupDetails === 'local' ? 'active' : ''}" onclick={() => (showLookupDetails = 'local')}>
+      </Button>
+      <Button type="button" onclick={() => (showLookupDetails = 'local')} size="xs" variant={showLookupDetails === 'local' ? 'default' : 'outline'}>
         Local Fast Path (ActionKeyCacher)
-      </button>
+      </Button>
     </div>
-    <div style="font-size:12px; color:var(--text-secondary); margin-top:8px;">
+    <div class="text-[12px] text-muted-foreground mt-2">
       {#if showLookupDetails === 'reapi'}
         <strong>Two-Step Verified Lookup:</strong> (1) <code>GetActionResult(D_action)</code> fetches metadata in O(1); (2) <code>FindMissingBlobs</code> verifies every referenced output digest still exists in CAS. If any CAS blob was evicted by LRU, Bazel downgrades it to a <strong>Cache Miss</strong>.
       {:else}

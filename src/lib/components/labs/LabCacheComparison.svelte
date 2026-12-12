@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Button } from '#lib/components/ui/button/index.js';
+  import { Badge } from '#lib/components/ui/badge/index.js';
   import CodeBlock from '#lib/components/CodeBlock.svelte';
 
   type Tab = 'matrix' | 'ccache-in-bazel';
@@ -89,67 +91,67 @@ build:with-ccache --repo_env=CC=tools/ccache_wrapper.sh
 # Replace with Bazel --disk_cache + --remote_cache as soon as targets are granular.`;
 </script>
 
-<div class="diagram-stage">
-  <div class="diagram-toolbar">
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="btn {tab === 'matrix' ? 'btn-primary' : ''}" onclick={() => (tab = 'matrix')}>
+<div class="mb-4 rounded-md border border-border bg-background p-3.5">
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+    <div class="flex gap-1.5 flex-wrap">
+      <Button type="button" onclick={() => (tab = 'matrix')} size="sm" variant={tab === 'matrix' ? 'default' : 'outline'}>
         1. Bazel vs. Yocto sstate vs. ccache vs. sccache
-      </button>
-      <button type="button" class="btn {tab === 'ccache-in-bazel' ? 'btn-warn' : ''}" onclick={() => (tab = 'ccache-in-bazel')}>
+      </Button>
+      <Button type="button" onclick={() => (tab = 'ccache-in-bazel')} size="sm" variant="outline" class={tab === 'ccache-in-bazel' ? 'border-amber-500/50 bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 hover:text-amber-300 dark:border-amber-500/50 dark:bg-amber-500/15 dark:hover:bg-amber-500/25' : ''}>
         2. Using ccache Inside Bazel (Verdict & Wiring)
-      </button>
+      </Button>
     </div>
-    <span class="badge badge-accent">Embedded & Automotive Build Architecture</span>
+    <Badge variant="outline" class="rounded-[3px] font-mono text-[10.5px] uppercase border-primary/45 bg-primary/15 text-primary">Embedded & Automotive Build Architecture</Badge>
   </div>
 
   {#if tab === 'matrix'}
-    <div style="overflow-x:auto;">
-      <table style="width:100%; border-collapse:collapse; font-size:12px; background:var(--bg-code); border:1px solid var(--border);">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-[12px] bg-background border border-border">
         <thead>
-          <tr style="background:var(--bg-surface); color:var(--text-muted); text-transform:uppercase; font-size:10.5px;">
-            <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border);">Cache System</th>
-            <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border);">Granularity</th>
-            <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border);">Hash Inputs</th>
-            <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border);">Early Cutoff / Equiv</th>
-            <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border);">Hermeticity</th>
-            <th style="text-align:left; padding:8px; border-bottom:1px solid var(--border);">Automotive / SDV Fit</th>
+          <tr class="bg-card text-muted-foreground uppercase text-[10.5px]">
+            <th class="text-left p-2 border-b border-b-border">Cache System</th>
+            <th class="text-left p-2 border-b border-b-border">Granularity</th>
+            <th class="text-left p-2 border-b border-b-border">Hash Inputs</th>
+            <th class="text-left p-2 border-b border-b-border">Early Cutoff / Equiv</th>
+            <th class="text-left p-2 border-b border-b-border">Hermeticity</th>
+            <th class="text-left p-2 border-b border-b-border">Automotive / SDV Fit</th>
           </tr>
         </thead>
         <tbody>
           {#each matrixRows as row}
-            <tr style="border-bottom:1px solid var(--border);">
-              <td style="padding:8px; font-weight:600; color:var(--accent);">{row.tool}</td>
-              <td style="padding:8px; color:var(--text-primary);">{row.granularity}</td>
-              <td style="padding:8px; color:var(--text-secondary);">{row.hashKey}</td>
-              <td style="padding:8px; color:var(--good);">{row.cutoff}</td>
-              <td style="padding:8px; color:var(--text-secondary);">{row.hermetic}</td>
-              <td style="padding:8px; color:var(--text-secondary);">{row.bestFor}</td>
+            <tr class="border-b border-b-border">
+              <td class="p-2 font-semibold text-primary">{row.tool}</td>
+              <td class="p-2 text-foreground">{row.granularity}</td>
+              <td class="p-2 text-muted-foreground">{row.hashKey}</td>
+              <td class="p-2 text-[#3fb950]">{row.cutoff}</td>
+              <td class="p-2 text-muted-foreground">{row.hermetic}</td>
+              <td class="p-2 text-muted-foreground">{row.bestFor}</td>
             </tr>
           {/each}
         </tbody>
       </table>
     </div>
 
-    <div class="inspector-bar" style="margin-top:12px;">
+    <div class="rounded border border-l-[3px] border-border border-l-primary bg-card px-3.5 py-3 mt-3">
       <strong>How Bazel & Yocto Coexist in Real SDV Programs:</strong>
-      <div style="font-size:12.5px; color:var(--text-secondary); margin-top:4px;">
+      <div class="text-[12.5px] text-muted-foreground mt-1">
         Yocto (<code>sstate-cache</code> + HashEquiv) excels at assembling the base Linux BSP, kernel, and rootfs image.
         <strong>Bazel</strong> excels at building rapidly changing ADAS/IVI/ECU C++/Python/Go applications and running cached SIL tests—then exporting versioned binaries into a thin Yocto recipe (or OTA container) rather than forcing BitBake to rebuild application code!
       </div>
     </div>
   {:else}
-    <div class="box" style="border-left:3px solid var(--warn);">
-      <div class="box-title" style="color:var(--warn);">Principal Verdict: Can I Use ccache Inside Bazel?</div>
-      <div style="font-size:13px; color:var(--text-primary);">
+    <div class="mb-3.5 rounded-md border border-border bg-card px-3.5 py-3 text-card-foreground border-l-[3px] border-l-[#e3b341]">
+      <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-[#e3b341]">Principal Verdict: Can I Use ccache Inside Bazel?</div>
+      <div class="text-[13px] text-foreground">
         <strong>Technically YES — Architecturally ALMOST ALWAYS NO.</strong>
         Bazel's native <code>--disk_cache</code> + <code>--remote_cache</code> already replaces <code>ccache</code> while also caching linking, ARXML/Simulink codegen, Python, and SIL tests inside strict sandboxes.
       </div>
     </div>
 
-    <div class="two-col">
-      <div class="box" style="border-color:var(--bad-border);">
-        <div class="box-title" style="color:var(--bad);">Why ccache Usually Hurts Inside Bazel</div>
-        <ul class="bullet-list">
+    <div class="mb-3.5 grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+      <div class="mb-3.5 rounded-md border bg-card px-3.5 py-3 text-card-foreground border-[#f85149]/45">
+        <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-[#f85149]">Why ccache Usually Hurts Inside Bazel</div>
+        <ul class="m-0 list-disc pl-[18px] text-[13px] text-muted-foreground [&>li]:mb-[5px]">
           <li><strong>Breaks Hermeticity:</strong> Sandboxes block writes to <code>~/.ccache</code>; mounting <code>--sandbox_writable_path</code> exposes shared mutable state across actions.</li>
           <li><strong>Double-Hashing Tax:</strong> Bazel already SHA-256 hashes all inputs; <code>ccache</code> runs a second preprocessor/hash pass on every miss.</li>
           <li><strong>Zero Value on Bazel Hits:</strong> On a Bazel hit, the compiler never spawns, so <code>ccache</code> is bypassed completely.</li>
@@ -157,22 +159,22 @@ build:with-ccache --repo_env=CC=tools/ccache_wrapper.sh
         </ul>
       </div>
 
-      <div class="box" style="border-color:var(--good-border);">
-        <div class="box-title" style="color:var(--good);">The 1 Valid Edge Case (Temporary Migration Bridge)</div>
-        <ul class="bullet-list">
+      <div class="mb-3.5 rounded-md border bg-card px-3.5 py-3 text-card-foreground border-[#3fb950]/45">
+        <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-[#3fb950]">The 1 Valid Edge Case (Temporary Migration Bridge)</div>
+        <ul class="m-0 list-disc pl-[18px] text-[13px] text-muted-foreground [&>li]:mb-[5px]">
           <li><strong>Opaque <code>rules_foreign_cc</code> sub-builds:</strong> When wrapping a giant legacy CMake/Make module as a single Bazel action during Phase 1 migration, 1 file change misses the whole Bazel action — <code>ccache</code> rescues inner `.o` files locally until you split it into native `cc_library` targets.</li>
           <li>Always set <code>CCACHE_NOHASHDIR=1</code> because Bazel sandbox execution directories have randomized paths!</li>
         </ul>
       </div>
     </div>
 
-    <div style="display:flex; gap:6px; margin-bottom:10px;">
-      <button type="button" class="btn {wiringMode === 'foreign_cc' ? 'btn-good' : ''}" onclick={() => (wiringMode = 'foreign_cc')}>
+    <div class="flex gap-1.5 mb-2.5">
+      <Button type="button" onclick={() => (wiringMode = 'foreign_cc')} size="sm" variant="outline" class={wiringMode === 'foreign_cc' ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 hover:text-emerald-300 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25' : ''}>
         Wiring Option A: Inside rules_foreign_cc (Pragmatic Migration Bridge)
-      </button>
-      <button type="button" class="btn {wiringMode === 'wrapper' ? 'btn-warn' : ''}" onclick={() => (wiringMode = 'wrapper')}>
+      </Button>
+      <Button type="button" onclick={() => (wiringMode = 'wrapper')} size="sm" variant="outline" class={wiringMode === 'wrapper' ? 'border-amber-500/50 bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 hover:text-amber-300 dark:border-amber-500/50 dark:bg-amber-500/15 dark:hover:bg-amber-500/25' : ''}>
         Wiring Option B: Custom CC Wrapper (Prototyping Only)
-      </button>
+      </Button>
     </div>
 
     {#if wiringMode === 'foreign_cc'}
