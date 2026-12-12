@@ -8,6 +8,7 @@
   import { PATTERNS } from '#lib/data/patterns';
   import { WHITEBOARD_DRILLS } from '#lib/data/whiteboard';
   import { levelProgress, topicsForLevel } from '#lib/navigation';
+  import { mounted } from '#lib/stores/mounted.svelte';
   import { progress } from '#lib/stores/progress.svelte';
   import { ANIMATION_VIDEOS } from '#lib/utils/animationEngine';
 
@@ -40,7 +41,7 @@
   </Sidebar.Header>
   <Sidebar.Content>
     {#each levels as level (level.id)}
-      {@const prog = levelProgress(level.id, progress.done)}
+      {@const prog = levelProgress(level.id, mounted.value ? progress.done : [])}
       {@const containsCurrent = level.topics.some((t) => t.id === currentTopicId)}
       <Collapsible.Root
         open={isOpen(level.id, containsCurrent)}
@@ -64,7 +65,7 @@
               <Sidebar.Menu>
                 {#each level.topics as topic (topic.id)}
                   {@const current = topic.id === currentTopicId}
-                  {@const done = progress.isDone(topic.id)}
+                  {@const done = mounted.value && progress.isDone(topic.id)}
                   <Sidebar.MenuItem>
                     <Sidebar.MenuButton isActive={current}>
                       {#snippet child({ props })}

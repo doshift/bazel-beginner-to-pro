@@ -2,6 +2,7 @@
   import '../app.css';
   // Temporary: keeps the moved lab components styled until they are restyled.
   import '../styles.css';
+  import { onMount } from 'svelte';
   import { ModeWatcher } from 'mode-watcher';
   import { page } from '$app/state';
   import AppSidebar from '#lib/components/AppSidebar.svelte';
@@ -11,8 +12,13 @@
   import { Toaster } from '#lib/components/ui/sonner/index.js';
   import { breadcrumbsFor } from '#lib/breadcrumbs';
   import { isFullWidth } from '#lib/layout';
+  import { mounted } from '#lib/stores/mounted.svelte';
 
   let { children } = $props();
+
+  onMount(() => {
+    mounted.value = true;
+  });
 
   const crumbs = $derived(breadcrumbsFor(page.url.pathname));
   const fullWidth = $derived(isFullWidth(page.url.pathname));
