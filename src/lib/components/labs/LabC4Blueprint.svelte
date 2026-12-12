@@ -61,7 +61,7 @@
   </div>
 
   {#if level === 'L1'}
-    <svg viewBox="0 0 860 310" class="diagram-svg" role="img" aria-label="C4 Level 1 System Context">
+    <svg viewBox="0 0 860 310" class="block h-auto w-full select-none" role="img" aria-label="C4 Level 1 System Context">
       <defs>
         <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
@@ -114,7 +114,7 @@
     </svg>
 
   {:else if level === 'L2'}
-    <svg viewBox="0 0 860 320" class="diagram-svg" role="img" aria-label="C4 Level 2 Containers">
+    <svg viewBox="0 0 860 320" class="block h-auto w-full select-none" role="img" aria-label="C4 Level 2 Containers">
       <defs>
         <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
@@ -173,7 +173,7 @@
     </svg>
 
   {:else if level === 'L3'}
-    <svg viewBox="0 0 860 320" class="diagram-svg" role="img" aria-label="C4 Level 3 JVM Components">
+    <svg viewBox="0 0 860 320" class="block h-auto w-full select-none" role="img" aria-label="C4 Level 3 JVM Components">
       <rect x="14" y="14" width="832" height="292" rx="8" fill="none" stroke="#334155" stroke-dasharray="6 4" />
       <text x="28" y="34" fill="#64748b" font-size="11" font-family="monospace">INSIDE BAZEL JVM SERVER</text>
 
@@ -224,14 +224,14 @@
     </svg>
 
   {:else}
-    <svg viewBox="0 0 860 270" class="diagram-svg" role="img" aria-label="C4 Level 4 Skyframe Phases">
+    <svg viewBox="0 0 860 270" class="block h-auto w-full select-none" role="img" aria-label="C4 Level 4 Skyframe Phases">
       <defs>
         <marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#4c9aff" />
         </marker>
       </defs>
 
-      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="FileStateValue (lstat/hash)" onclick={() => (selectedId = 'l4_load')} onkeydown={activateOnKey(() => (selectedId = 'l4_load'))}>
+      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="1. LOADING PHASE: FileStateValue (lstat/hash)" onclick={() => (selectedId = 'l4_load')} onkeydown={activateOnKey(() => (selectedId = 'l4_load'))}>
         <rect x="25" y="45" width="240" height="175" rx="7" fill="rgba(76,154,255,0.1)" stroke={selectedId === 'l4_load' ? '#4c9aff' : '#334155'} stroke-width="2" />
         <text x="145" y="75" fill="#4c9aff" font-size="11" font-family="monospace" text-anchor="middle">1. LOADING PHASE</text>
         <rect x="48" y="92" width="194" height="34" rx="4" fill="#1b1f26" stroke="#454e5f" />
@@ -243,7 +243,7 @@
 
       <line x1="265" y1="132" x2="305" y2="132" stroke="#4c9aff" stroke-width="2.2" marker-end="url(#arr4)" />
 
-      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="BuildConfigurationValue" onclick={() => (selectedId = 'l4_an')} onkeydown={activateOnKey(() => (selectedId = 'l4_an'))}>
+      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="2. ANALYSIS PHASE: BuildConfigurationValue" onclick={() => (selectedId = 'l4_an')} onkeydown={activateOnKey(() => (selectedId = 'l4_an'))}>
         <rect x="310" y="45" width="240" height="175" rx="7" fill="rgba(227,179,65,0.1)" stroke={selectedId === 'l4_an' ? '#e3b341' : '#334155'} stroke-width="2" />
         <text x="430" y="75" fill="#e3b341" font-size="11" font-family="monospace" text-anchor="middle">2. ANALYSIS PHASE</text>
         <rect x="333" y="92" width="194" height="34" rx="4" fill="#1b1f26" stroke="#454e5f" />
@@ -255,7 +255,7 @@
 
       <line x1="550" y1="132" x2="590" y2="132" stroke="#4c9aff" stroke-width="2.2" marker-end="url(#arr4)" />
 
-      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="ActionExecutionValue" onclick={() => (selectedId = 'l4_ex')} onkeydown={activateOnKey(() => (selectedId = 'l4_ex'))}>
+      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="3. EXECUTION PHASE: ActionExecutionValue" onclick={() => (selectedId = 'l4_ex')} onkeydown={activateOnKey(() => (selectedId = 'l4_ex'))}>
         <rect x="595" y="45" width="240" height="175" rx="7" fill="rgba(63,185,80,0.1)" stroke={selectedId === 'l4_ex' ? '#3fb950' : '#334155'} stroke-width="2" />
         <text x="715" y="75" fill="#3fb950" font-size="11" font-family="monospace" text-anchor="middle">3. EXECUTION PHASE</text>
         <rect x="618" y="92" width="194" height="34" rx="4" fill="#1b1f26" stroke="#454e5f" />

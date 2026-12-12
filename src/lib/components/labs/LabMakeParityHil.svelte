@@ -11,7 +11,7 @@
     </Button>
   </div>
 
-  <svg viewBox="0 0 860 330" class="diagram-svg" role="img" aria-label="Make to Bazel Migration and Parity Architecture">
+  <svg viewBox="0 0 860 330" class="block h-auto w-full select-none" role="img" aria-label="Make to Bazel Migration and Parity Architecture">
     <!-- Top Row: 3 Phases -->
     <rect x="20" y="16" width="250" height="84" rx="6" fill="#21262f" stroke="#4c9aff" stroke-width="2" />
     <text x="145" y="40" fill="#4c9aff" font-size="10.5" font-family="monospace" text-anchor="middle">PHASE 1 · FOUNDATION</text>

@@ -16,7 +16,7 @@
     </div>
   </div>
 
-  <svg viewBox="0 0 860 315" class="diagram-svg" role="img" aria-label="Deterministically Gated AI Migration Pipeline">
+  <svg viewBox="0 0 860 315" class="block h-auto w-full select-none" role="img" aria-label="Deterministically Gated AI Migration Pipeline">
     <defs>
       <marker id="aiarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />

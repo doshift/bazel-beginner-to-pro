@@ -159,30 +159,30 @@
   </div>
 
   {#if subView === 'languages'}
-    <svg viewBox="0 0 860 305" class="diagram-svg" role="img" aria-label="What Bazel Is Written In Stack">
+    <svg viewBox="0 0 860 305" class="block h-auto w-full select-none" role="img" aria-label="What Bazel Is Written In Stack">
       <!-- Row 1: Ecosystem (Go / Python) -->
-      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Go and Python developer and enterprise ecosystem" onclick={() => (selectedLang = 'go_py')} onkeydown={activateOnKey(() => (selectedLang = 'go_py'))}>
+      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="GO & PYTHON · DEVELOPER & ENTERPRISE ECOSYSTEM" onclick={() => (selectedLang = 'go_py')} onkeydown={activateOnKey(() => (selectedLang = 'go_py'))}>
         <rect x="20" y="16" width="820" height="52" rx="6" fill="rgba(179,146,240,0.12)" stroke={selectedLang === 'go_py' ? '#b392f0' : '#4a3d66'} stroke-width="2" />
         <text x="38" y="38" fill="#b392f0" font-size="11" font-family="monospace" font-weight="700">GO & PYTHON · DEVELOPER & ENTERPRISE ECOSYSTEM</text>
         <text x="38" y="56" fill="#cbd5e1" font-size="11.5">Bazelisk (Go) · Buildifier & Buildozer (Go) · Gazelle (Go) · Parity / BEP / AI Tooling (Python/Go)</text>
       </g>
 
       <!-- Row 2: Starlark -->
-      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Starlark rulesets, macros and aspects" onclick={() => (selectedLang = 'starlark')} onkeydown={activateOnKey(() => (selectedLang = 'starlark'))}>
+      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="STARLARK (PYTHON DIALECT) · RULESETS, MACROS & ASPECTS" onclick={() => (selectedLang = 'starlark')} onkeydown={activateOnKey(() => (selectedLang = 'starlark'))}>
         <rect x="20" y="80" width="820" height="54" rx="6" fill="rgba(227,179,65,0.12)" stroke={selectedLang === 'starlark' ? '#e3b341' : '#6e5722'} stroke-width="2" />
         <text x="38" y="103" fill="#e3b341" font-size="11" font-family="monospace" font-weight="700">STARLARK (PYTHON DIALECT) · RULESETS, MACROS & ASPECTS</text>
         <text x="38" y="121" fill="#cbd5e1" font-size="11.5">BUILD.bazel · MODULE.bazel · Externalized rules_cc / rules_python / rules_go · Zero I/O, Deterministic</text>
       </g>
 
       <!-- Row 3: Split C++ Client + Java JVM Daemon -->
-      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="C++ CLI launcher and sandboxes" onclick={() => (selectedLang = 'cpp')} onkeydown={activateOnKey(() => (selectedLang = 'cpp'))}>
+      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="C++ (~15%): CLI Launcher & Sandboxes" onclick={() => (selectedLang = 'cpp')} onkeydown={activateOnKey(() => (selectedLang = 'cpp'))}>
         <rect x="20" y="148" width="265" height="84" rx="6" fill="rgba(76,154,255,0.14)" stroke={selectedLang === 'cpp' ? '#4c9aff' : '#314f7a'} stroke-width="2.2" />
         <text x="38" y="172" fill="#4c9aff" font-size="11" font-family="monospace" font-weight="700">C++ (~15%)</text>
         <text x="38" y="193" fill="#fff" font-size="13" font-weight="600">CLI Launcher & Sandboxes</text>
         <text x="38" y="213" fill="#cbd5e1" font-size="10.5">blaze.cc · linux-sandbox · JNI</text>
       </g>
 
-      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Java JVM persistent daemon" onclick={() => (selectedLang = 'java')} onkeydown={activateOnKey(() => (selectedLang = 'java'))}>
+      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="JAVA / JVM (~65% OF CORE ENGINE): Persistent Daemon" onclick={() => (selectedLang = 'java')} onkeydown={activateOnKey(() => (selectedLang = 'java'))}>
         <rect x="305" y="148" width="535" height="84" rx="6" fill="rgba(63,185,80,0.14)" stroke={selectedLang === 'java' ? '#3fb950' : '#2c6638'} stroke-width="2.2" />
         <text x="325" y="172" fill="#3fb950" font-size="11" font-family="monospace" font-weight="700">JAVA / JVM (~65% OF CORE ENGINE)</text>
         <text x="325" y="193" fill="#fff" font-size="13.5" font-weight="600">Persistent Daemon: Skyframe · Starlark VM · Bzlmod · Scheduler</text>
@@ -190,7 +190,7 @@
       </g>
 
       <!-- Row 4: Protobuf / gRPC Wire Foundation -->
-      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Protobuf and gRPC canonical contracts" onclick={() => (selectedLang = 'proto')} onkeydown={activateOnKey(() => (selectedLang = 'proto'))}>
+      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="PROTOBUF & gRPC · CANONICAL CONTRACTS" onclick={() => (selectedLang = 'proto')} onkeydown={activateOnKey(() => (selectedLang = 'proto'))}>
         <rect x="20" y="244" width="820" height="48" rx="6" fill="#21262f" stroke={selectedLang === 'proto' ? '#4c9aff' : '#454e5f'} stroke-width="2" />
         <text x="38" y="265" fill="#4c9aff" font-size="11" font-family="monospace" font-weight="700">PROTOBUF & gRPC · CANONICAL CONTRACTS</text>
         <text x="38" y="282" fill="#94a3b8" font-size="11">Client↔Server IPC · REAPI v2 (Action / Command / Directory SHA-256) · BEP Telemetry · Workers</text>
@@ -261,7 +261,7 @@
         </div>
       </div>
     {:else}
-      <svg viewBox="0 0 860 225" class="diagram-svg" role="img" aria-label="Anti-Pattern Split Include Src Directory Layout">
+      <svg viewBox="0 0 860 225" class="block h-auto w-full select-none" role="img" aria-label="Anti-Pattern Split Include Src Directory Layout">
         <rect x="16" y="14" width="828" height="196" rx="7" fill="rgba(248,81,73,0.08)" stroke="#f85149" stroke-width="2" />
         <text x="34" y="38" fill="#f85149" font-size="12" font-family="monospace" font-weight="700">✕ LEGACY MAKE LAYOUT ANTI-PATTERN: SPLIT include/ + src/ + tests/ + ROOT BUILD</text>
 
@@ -282,7 +282,7 @@
     {/if}
 
   {:else}
-    <svg viewBox="0 0 860 285" class="diagram-svg" role="img" aria-label="Bazel Internal Output Directory Tree">
+    <svg viewBox="0 0 860 285" class="block h-auto w-full select-none" role="img" aria-label="Bazel Internal Output Directory Tree">
       <!-- Outer output_user_root -->
       <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="output_user_root (~/.cache/bazel/_bazel_&lt;user&gt;/)" onclick={() => (selectedOutNode = 'output_user_root')} onkeydown={activateOnKey(() => (selectedOutNode = 'output_user_root'))}>
         <rect x="16" y="14" width="560" height="256" rx="7" fill="rgba(76,154,255,0.06)" stroke={selectedOutNode === 'output_user_root' ? '#4c9aff' : '#334155'} stroke-width="2" stroke-dasharray="6 3" />
@@ -311,14 +311,14 @@
       </g>
 
       <!-- Shared local caches -->
-      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Shared caches: disk cache and repository cache" onclick={() => (selectedOutNode = 'shared_caches')} onkeydown={activateOnKey(() => (selectedOutNode = 'shared_caches'))}>
+      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="Shared Caches (Survive bazel clean!): --disk_cache (AC+CAS) & --repository_cache" onclick={() => (selectedOutNode = 'shared_caches')} onkeydown={activateOnKey(() => (selectedOutNode = 'shared_caches'))}>
         <rect x="32" y="200" width="528" height="56" rx="6" fill="rgba(179,146,240,0.12)" stroke={selectedOutNode === 'shared_caches' ? '#b392f0' : '#584878'} stroke-width="2" />
         <text x="296" y="224" fill="#b392f0" font-size="12" font-weight="600" text-anchor="middle">Shared Caches (Survive bazel clean!): --disk_cache (AC+CAS) & --repository_cache</text>
         <text x="296" y="244" fill="#cbd5e1" font-size="10.5" text-anchor="middle">Shared across ALL branches and checkouts on your SSD</text>
       </g>
 
       <!-- Right side: Git Repo Symlinks -->
-      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="bazel-bin, bazel-out and bazel-testlogs workspace symlinks" onclick={() => (selectedOutNode = 'symlinks')} onkeydown={activateOnKey(() => (selectedOutNode = 'symlinks'))}>
+      <g class="svg-clickable svg-focus" role="button" tabindex="0" aria-label="YOUR GIT WORKSPACE ROOT: bazel-bin, bazel-out, bazel-testlogs" onclick={() => (selectedOutNode = 'symlinks')} onkeydown={activateOnKey(() => (selectedOutNode = 'symlinks'))}>
         <rect x="605" y="48" width="238" height="140" rx="6" fill="#21262f" stroke={selectedOutNode === 'symlinks' ? '#e3b341' : '#454e5f'} stroke-width="2" />
         <text x="724" y="72" fill="#e3b341" font-size="11" font-family="monospace" text-anchor="middle">YOUR GIT WORKSPACE ROOT</text>
         <text x="724" y="100" fill="#e8ecf3" font-size="11.5" font-family="monospace" text-anchor="middle">bazel-bin ───────▶</text>

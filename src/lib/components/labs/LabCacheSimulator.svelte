@@ -78,7 +78,7 @@
     </div>
   </div>
 
-  <svg viewBox="0 0 860 300" class="diagram-svg" role="img" aria-label="Combined Cache Lookup Decision Tree">
+  <svg viewBox="0 0 860 300" class="block h-auto w-full select-none" role="img" aria-label="Combined Cache Lookup Decision Tree">
     <!-- Action Digest Pill -->
     <rect x="20" y="18" width="820" height="36" rx="5" fill="#1b1f26" stroke="#4c9aff" />
     <text x="430" y="40" fill="#4c9aff" font-size="11.5" font-family="monospace" text-anchor="middle">

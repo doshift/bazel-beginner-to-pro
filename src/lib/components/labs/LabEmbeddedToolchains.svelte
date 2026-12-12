@@ -16,7 +16,7 @@
   </div>
 
   {#if mode === 'good'}
-    <svg viewBox="0 0 860 310" class="diagram-svg" role="img" aria-label="Good Embedded Toolchain Architecture">
+    <svg viewBox="0 0 860 310" class="block h-auto w-full select-none" role="img" aria-label="Good Embedded Toolchain Architecture">
       <!-- Host Exec Lane -->
       <rect x="20" y="20" width="820" height="118" rx="7" fill="rgba(179,146,240,0.08)" stroke="#b392f0" stroke-dasharray="5 3" />
       <text x="34" y="42" fill="#b392f0" font-size="11" font-family="monospace">EXECUTION PLATFORM (linux_x86_64 CI / RBE Worker) — Tools run here via cfg="exec"</text>
@@ -57,7 +57,7 @@
       <line x1="430" y1="122" x2="700" y2="204" stroke="#3fb950" stroke-width="1.8" />
     </svg>
   {:else}
-    <svg viewBox="0 0 860 280" class="diagram-svg" role="img" aria-label="Anti-Pattern Broken Embedded Setup">
+    <svg viewBox="0 0 860 280" class="block h-auto w-full select-none" role="img" aria-label="Anti-Pattern Broken Embedded Setup">
       <rect x="20" y="25" width="820" height="230" rx="8" fill="rgba(248,81,73,0.08)" stroke="#f85149" stroke-width="2" />
       <text x="38" y="52" fill="#f85149" font-size="12" font-family="monospace">ANTI-PATTERN: --spawn_strategy=local + --cpu / --copt FLAG SOUP</text>
 

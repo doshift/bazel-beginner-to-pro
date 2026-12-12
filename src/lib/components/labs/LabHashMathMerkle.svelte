@@ -224,7 +224,7 @@
     <Badge variant="outline" class="rounded-[3px] font-mono text-[10.5px] uppercase border-primary/45 bg-primary/15 text-primary">Real SHA-256 · Click any node for raw payload</Badge>
   </div>
 
-  <svg viewBox="0 0 880 315" class="diagram-svg" role="img" aria-label="4-Layer SHA-256 Merkle Tree and Action Digest">
+  <svg viewBox="0 0 880 315" class="block h-auto w-full select-none" role="img" aria-label="4-Layer SHA-256 Merkle Tree and Action Digest">
     <!-- Layer Labels -->
     <text x="16" y="20" fill="#768195" font-size="10" font-family="monospace">L1: LEAF FILES</text>
     <text x="215" y="20" fill="#768195" font-size="10" font-family="monospace">L2: SORTED MERKLE DIRS</text>

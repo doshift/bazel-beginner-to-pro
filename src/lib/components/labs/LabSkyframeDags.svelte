@@ -85,7 +85,7 @@
 
   {#if mode === 'sim'}
     {@const st = activeSim.states}
-    <svg viewBox="0 0 860 300" class="diagram-svg" role="img" aria-label="Skyframe Early-Cutoff Simulator">
+    <svg viewBox="0 0 860 300" class="block h-auto w-full select-none" role="img" aria-label="Skyframe Early-Cutoff Simulator">
       <defs>
         <marker id="sarr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
@@ -148,7 +148,7 @@
       <div class="text-muted-foreground text-[13px]">{activeSim.summary}</div>
     </div>
   {:else}
-    <svg viewBox="0 0 860 255" class="diagram-svg" role="img" aria-label="Three Bazel DAG Layers">
+    <svg viewBox="0 0 860 255" class="block h-auto w-full select-none" role="img" aria-label="Three Bazel DAG Layers">
       {#if layer === 'target'}
         <text x="20" y="26" fill="#4c9aff" font-size="12" font-family="monospace">LAYER 1: TARGET GRAPH (bazel query) — Unconfigured; ALL select() branches visible</text>
         <rect x="30" y="95" width="160" height="62" rx="6" fill="#21262f" stroke="#4c9aff" stroke-width="2" />
