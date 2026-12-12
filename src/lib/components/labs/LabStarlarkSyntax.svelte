@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Button } from '#lib/components/ui/button/index.js';
+  import { Badge } from '#lib/components/ui/badge/index.js';
   import CodeBlock from '#lib/components/CodeBlock.svelte';
 
   type FileTab = 'module' | 'build' | 'rule' | 'macro' | 'aspect' | 'vs-python';
@@ -161,33 +163,33 @@ misra_aspect = aspect(
   };
 </script>
 
-<div class="diagram-stage">
-  <div class="diagram-toolbar">
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="btn {tab === 'module' ? 'btn-primary' : ''}" onclick={() => (tab = 'module')}>MODULE.bazel</button>
-      <button type="button" class="btn {tab === 'build' ? 'btn-primary' : ''}" onclick={() => (tab = 'build')}>BUILD.bazel</button>
-      <button type="button" class="btn {tab === 'rule' ? 'btn-primary' : ''}" onclick={() => (tab = 'rule')}>.bzl Rule</button>
-      <button type="button" class="btn {tab === 'macro' ? 'btn-primary' : ''}" onclick={() => (tab = 'macro')}>Symbolic Macro</button>
-      <button type="button" class="btn {tab === 'aspect' ? 'btn-primary' : ''}" onclick={() => (tab = 'aspect')}>Aspect</button>
-      <button type="button" class="btn {tab === 'vs-python' ? 'btn-warn' : ''}" onclick={() => (tab = 'vs-python')}>Starlark vs. Python</button>
+<div class="mb-4 rounded-md border border-border bg-background p-3.5">
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+    <div class="flex gap-1.5 flex-wrap">
+      <Button type="button" onclick={() => (tab = 'module')} size="sm" variant={tab === 'module' ? 'default' : 'outline'}>MODULE.bazel</Button>
+      <Button type="button" onclick={() => (tab = 'build')} size="sm" variant={tab === 'build' ? 'default' : 'outline'}>BUILD.bazel</Button>
+      <Button type="button" onclick={() => (tab = 'rule')} size="sm" variant={tab === 'rule' ? 'default' : 'outline'}>.bzl Rule</Button>
+      <Button type="button" onclick={() => (tab = 'macro')} size="sm" variant={tab === 'macro' ? 'default' : 'outline'}>Symbolic Macro</Button>
+      <Button type="button" onclick={() => (tab = 'aspect')} size="sm" variant={tab === 'aspect' ? 'default' : 'outline'}>Aspect</Button>
+      <Button type="button" onclick={() => (tab = 'vs-python')} size="sm" variant="outline" class={tab === 'vs-python' ? 'border-amber-500/50 bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 hover:text-amber-300 dark:border-amber-500/50 dark:bg-amber-500/15 dark:hover:bg-amber-500/25' : ''}>Starlark vs. Python</Button>
     </div>
-    <span class="badge badge-accent">100% Starlark for Bazel files</span>
+    <Badge variant="outline" class="rounded-[3px] font-mono text-[10.5px] uppercase border-primary/45 bg-primary/15 text-primary">100% Starlark for Bazel files</Badge>
   </div>
 
   {#if tab === 'vs-python'}
-    <div class="two-col" style="margin-bottom:0;">
-      <div class="box" style="margin-bottom:0; border-color:var(--good-border);">
-        <div class="box-title" style="color:var(--good);">What Languages Can You Use With Bazel?</div>
-        <ul class="bullet-list">
+    <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2 mb-0">
+      <div class="rounded-md border bg-card px-3.5 py-3 text-card-foreground mb-0 border-[#3fb950]/45">
+        <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-[#3fb950]">What Languages Can You Use With Bazel?</div>
+        <ul class="m-0 list-disc pl-[18px] text-[13px] text-muted-foreground [&>li]:mb-[5px]">
           <li><strong>Bazel build files (`MODULE.bazel`, `BUILD.bazel`, `*.bzl`):</strong> Strictly <strong>Starlark</strong> only — no JS, Go, or raw Python syntax.</li>
           <li><strong>Tools invoked by Bazel rules (`cfg = "exec"`):</strong> <strong>Any language</strong> — Python, Go, C++, Rust, Java. Starlark orchestrates them hermetically.</li>
           <li><strong>BUILD file generators:</strong> Write custom Gazelle extensions in <strong>Go</strong> or AST/AI generators in <strong>Python</strong> to emit `BUILD.bazel` automatically.</li>
         </ul>
       </div>
 
-      <div class="box" style="margin-bottom:0; border-color:var(--warn-border);">
-        <div class="box-title" style="color:var(--warn);">Starlark vs. Standard Python (Critical Differences)</div>
-        <ul class="bullet-list">
+      <div class="rounded-md border bg-card px-3.5 py-3 text-card-foreground mb-0 border-[#e3b341]/45">
+        <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-[#e3b341]">Starlark vs. Standard Python (Critical Differences)</div>
+        <ul class="m-0 list-disc pl-[18px] text-[13px] text-muted-foreground [&>li]:mb-[5px]">
           <li><strong>No `while` loops or recursion:</strong> Guarantees Analysis always terminates.</li>
           <li><strong>No `class`, `try/except`, or `yield`:</strong> Use immutable `struct()` and `provider()` instead.</li>
           <li><strong>No I/O, clock, or randomness:</strong> No `open()`, `os.environ`, or `datetime.now()` — guarantees bit-for-bit reproducible Analysis.</li>
@@ -197,11 +199,11 @@ misra_aspect = aspect(
     </div>
   {:else}
     {@const active = snippets[tab]}
-    <p style="margin:0 0 10px; color:var(--text-secondary); font-size:13px;">{active.summary}</p>
+    <p class="mt-0 mb-2.5 text-muted-foreground text-[13px]">{active.summary}</p>
     <CodeBlock variant="good" filename={active.filename} code={active.code} />
-    <div class="inspector-bar" style="margin-top:8px;">
-      <div class="box-title" style="color:var(--good);">Principal Best Practices</div>
-      <ul class="bullet-list">
+    <div class="rounded border border-l-[3px] border-border border-l-primary bg-card px-3.5 py-3 mt-2">
+      <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-[#3fb950]">Principal Best Practices</div>
+      <ul class="m-0 list-disc pl-[18px] text-[13px] text-muted-foreground [&>li]:mb-[5px]">
         {#each active.rules as r}<li>{r}</li>{/each}
       </ul>
     </div>
