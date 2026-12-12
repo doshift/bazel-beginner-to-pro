@@ -1,21 +1,9 @@
 {
+  "extends": "$app/tsconfig",
   "compilerOptions": {
-    "target": "ES2022",
-    "useDefineForClassFields": true,
-    "module": "ESNext",
-    "resolveJsonModule": true,
-    "allowJs": false,
-    "checkJs": false,
-    "isolatedModules": true,
-    "moduleDetection": "force",
-    "moduleResolution": "bundler",
     "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "verbatimModuleSyntax": true
+    "paths": { "$lib": ["./src/lib"], "$lib/*": ["./src/lib/*"] }
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.svelte"
-  ]
+  "include": ["src", "*.ts", "*.js"],
+  "exclude": ["src/service-worker"]
 }

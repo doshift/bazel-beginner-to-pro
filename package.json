@@ -5,17 +5,33 @@
   "type": "module",
   "description": "Visual-first 48-Hour Bazel Mastery Workbench v4.0 (Svelte 5 + TypeScript): Interactive 60-FPS Animation Video Studio (with WebM video export & voiceover), Starlark language & syntax guide, Bazel vs Yocto sstate vs ccache/sccache comparison, ccache-in-Bazel wiring guide, 10 Visual Labs, 14 Anti-Pattern vs Good Pattern diffs, 5 timed whiteboard drills, and a bundled C++ Make+Bazel hands-on lab.",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json"
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^5.0.3",
-    "svelte": "^5.20.0",
-    "svelte-check": "^4.1.4",
+    "@internationalized/date": "^3.12.0",
+    "@lucide/svelte": "^1.91.0",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "bits-ui": "^2.20.0",
+    "clsx": "^2.1.1",
+    "marked": "^18.4.1",
+    "mode-watcher": "^1.1.0",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.8.0",
+    "svelte-sonner": "^1.2.0",
+    "tailwind-merge": "^3.7.3",
+    "tailwind-variants": "^3.3.0",
+    "tailwindcss": "^4.3.5",
     "tslib": "^2.8.1",
-    "typescript": "^5.7.3",
-    "vite": "^6.2.0"
+    "tw-animate-css": "^1.4.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }
