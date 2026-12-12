@@ -13,7 +13,12 @@ class RoleStore {
 
   constructor() {
     if (browser) {
-      const stored = localStorage.getItem(ROLE_KEY);
+      let stored: string | null = null;
+      try {
+        stored = localStorage.getItem(ROLE_KEY);
+      } catch {
+        // blocked storage (SecurityError); stay unset
+      }
       this.value = isRole(stored) ? stored : null;
     }
   }

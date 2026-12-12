@@ -38,17 +38,6 @@
 
 * { box-sizing: border-box; }
 
-html, body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  background: var(--bg-app);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
 button, input { font-family: inherit; color: inherit; }
 pre, code { font-family: var(--font-mono); }
 

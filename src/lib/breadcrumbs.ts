@@ -1,0 +1,27 @@
+import { LEVELS } from '#lib/data/levels';
+import { getTopic } from '#lib/data/lookup';
+
+export type Crumb = { label: string; href?: string };
+
+const SECTIONS: Record<string, string> = {
+  labs: 'Labs',
+  videos: 'Videos',
+  patterns: 'Patterns',
+  drills: 'Drills',
+  toolkit: 'Toolkit',
+  'hands-on': 'Hands-on',
+};
+
+const HOME: Crumb = { label: 'Home', href: '/' };
+
+export function breadcrumbsFor(pathname: string): Crumb[] {
+  const [section, id] = pathname.split('/').filter(Boolean);
+  if (!section) return [{ label: 'Home' }];
+  if (section === 'learn') {
+    const topic = id ? getTopic(id) : undefined;
+    if (!topic) return [HOME, { label: 'Learn' }];
+    const level = LEVELS.find((l) => l.id === topic.level);
+    return [HOME, { label: level?.name ?? 'Learn' }, { label: topic.title }];
+  }
+  return [HOME, { label: SECTIONS[section] ?? section }];
+}

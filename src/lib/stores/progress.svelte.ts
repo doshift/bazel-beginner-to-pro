@@ -7,8 +7,14 @@ class ProgressStore {
 
   constructor() {
     if (browser) {
+      let raw: string | null = null;
+      try {
+        raw = localStorage.getItem(PROGRESS_KEY);
+      } catch {
+        // blocked storage (SecurityError); start empty
+      }
       this.#done = parseProgress(
-        localStorage.getItem(PROGRESS_KEY),
+        raw,
         SPRINT_STEPS.map((t) => t.id),
       );
     }
