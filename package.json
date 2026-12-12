@@ -41,5 +41,9 @@
   },
   "engines": {
     "node": ">=22.17"
+  },
+  "dependencies": {
+    "@xyflow/svelte": "^2.1.0",
+    "elkjs": "^0.12.2"
   }
 }

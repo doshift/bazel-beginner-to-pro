@@ -1,0 +1,160 @@
+<script lang="ts">
+  import '@xyflow/svelte/dist/style.css';
+  import { onMount, untrack } from 'svelte';
+  import { Controls, SvelteFlow, type EdgeTypes, type NodeTypes } from '@xyflow/svelte';
+  import { layoutDiagram, patchEdgeData, patchNodeData, structureKey, type ElkLike } from '#lib/diagrams/layout';
+  import type { DiagramSpec, FlowEdge, FlowNode } from '#lib/diagrams/types';
+  import DiagramNode from './DiagramNode.svelte';
+  import GroupNode from './GroupNode.svelte';
+  import RoutedEdge from './RoutedEdge.svelte';
+  import { setDiagramSelect } from './context';
+
+  let {
+    spec,
+    selectedId = null,
+    onSelect,
+    height = 420
+  }: {
+    spec: DiagramSpec;
+    selectedId?: string | null;
+    onSelect?: (id: string) => void;
+    height?: number;
+  } = $props();
+
+  const nodeTypes = { diagram: DiagramNode, group: GroupNode } as NodeTypes;
+  const edgeTypes = { diagram: RoutedEdge } as EdgeTypes;
+
+  let elk = $state.raw<ElkLike | null>(null);
+  let nodes = $state.raw<FlowNode[]>([]);
+  let edges = $state.raw<FlowEdge[]>([]);
+  /** structureKey of the layout currently shown; null until the first layout finishes. */
+  let laidOutKey = $state<string | null>(null);
+
+  const key = $derived(structureKey(spec));
+  // Signatures of the non-structural data, read deeply so in-place spec changes are noticed too.
+  const nodeDataSig = $derived(
+    JSON.stringify([selectedId, spec.nodes.map((n) => [n.id, n.label, n.sublabel, n.tone, n.selectable])])
+  );
+  const edgeDataSig = $derived(
+    JSON.stringify(spec.edges.map((e) => [e.id, e.label, e.tone, e.dashed, e.animated]))
+  );
+
+  setDiagramSelect((id) => onSelect?.(id));
+
+  /** Clicking a decorative node selects its nearest selectable ancestor (e.g. a phase group). */
+  function selectFromClick(id: string): void {
+    const byId = new Map(spec.nodes.map((n) => [n.id, n]));
+    let cur = byId.get(id);
+    while (cur && cur.selectable === false) cur = cur.parent === undefined ? undefined : byId.get(cur.parent);
+    if (cur) onSelect?.(cur.id);
+  }
+
+  onMount(() => {
+    let cancelled = false;
+    import('elkjs/lib/elk.bundled.js').then(({ default: ELK }) => {
+      if (!cancelled) elk = new ELK();
+    });
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  // Re-run ELK only when the structure changes (or ELK first becomes available).
+  $effect(() => {
+    const k = key;
+    const engine = elk;
+    if (!engine) return;
+    let stale = false;
+    layoutDiagram(
+      untrack(() => spec),
+      engine
+    ).then((result) => {
+      if (stale) return;
+      untrack(() => {
+        nodes = patchNodeData(result.nodes, spec, selectedId ?? null);
+        edges = patchEdgeData(result.edges, spec);
+      });
+      laidOutKey = k;
+    });
+    return () => {
+      stale = true;
+    };
+  });
+
+  // Tone / text / selection changes: patch node and edge data in place, no layout.
+  $effect(() => {
+    void nodeDataSig;
+    if (laidOutKey === null || laidOutKey !== key) return;
+    untrack(() => {
+      const next = patchNodeData(nodes, spec, selectedId ?? null);
+      if (next.some((n, i) => n !== nodes[i])) nodes = next;
+    });
+  });
+
+  $effect(() => {
+    void edgeDataSig;
+    if (laidOutKey === null || laidOutKey !== key) return;
+    untrack(() => {
+      edges = patchEdgeData(edges, spec);
+    });
+  });
+</script>
+
+<div class="diagram-flow" role="region" aria-label={spec.title} style:height="{height}px">
+  {#if laidOutKey !== null}
+    {#key laidOutKey}
+      <SvelteFlow
+        bind:nodes
+        bind:edges
+        {nodeTypes}
+        {edgeTypes}
+        fitView
+        fitViewOptions={{ padding: 0.08 }}
+        minZoom={0.2}
+        nodesDraggable={false}
+        nodesConnectable={false}
+        nodesFocusable={false}
+        edgesFocusable={false}
+        elementsSelectable={false}
+        zoomOnScroll={false}
+        preventScrolling={false}
+        forceColorMode="dark"
+        style="--xy-background-color: transparent;"
+        ariaLabelConfig={{ 'node.a11yDescription.default': 'Press Enter or Space on a node to inspect it.' }}
+        onnodeclick={({ node }) => selectFromClick(node.id)}
+      >
+        <Controls showLock={false} />
+      </SvelteFlow>
+    {/key}
+  {:else}
+    <div class="placeholder" aria-hidden="true">Loading diagram…</div>
+  {/if}
+</div>
+
+<style>
+  .diagram-flow {
+    position: relative;
+    width: 100%;
+  }
+  .placeholder {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed #334155;
+    border-radius: 8px;
+    color: #64748b;
+    font-size: 12px;
+  }
+  /* Our `group` type replaces Svelte Flow's built-in group node: drop its default box styling. */
+  .diagram-flow :global(.svelte-flow__node-group) {
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    box-shadow: none;
+  }
+  .diagram-flow :global(.svelte-flow__edge-label) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+</style>
