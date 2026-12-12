@@ -1,3 +1,4 @@
+import { LABS } from '#lib/data/labs';
 import { SPRINT_STEPS } from '#lib/data/sprint';
 import type { Level, Role, Topic } from '#lib/types/bazel';
 
@@ -32,4 +33,27 @@ export function levelProgress(level: Level, done: readonly string[]): { done: nu
 export function sortRecommended<T extends { roles: Role[] }>(items: T[], role: Role | null): T[] {
   if (!role) return items;
   return [...items.filter((i) => i.roles.includes(role)), ...items.filter((i) => !i.roles.includes(role))];
+}
+
+/** Topics (path order) whose labLinks include the lab. */
+export function topicsUsingLab(labId: string): Topic[] {
+  return orderedTopics().filter((t) => t.labLinks.some((l) => l.labId === labId));
+}
+
+/** Topics (path order) that reference the anti-pattern. */
+export function topicsUsingPattern(patternId: string): Topic[] {
+  return orderedTopics().filter((t) => t.patternIds.includes(patternId));
+}
+
+export type LabGroup = { level: Level | null; labs: (typeof LABS)[number][] };
+
+/** Labs grouped by the level of the first topic linking them; unlinked labs go last (level null). */
+export function labGroups(): LabGroup[] {
+  const byLevel = new Map<Level | null, (typeof LABS)[number][]>();
+  for (const lab of LABS) {
+    const level = topicsUsingLab(lab.id)[0]?.level ?? null;
+    byLevel.set(level, [...(byLevel.get(level) ?? []), lab]);
+  }
+  const levels: (Level | null)[] = [1, 2, 3, 4, null];
+  return levels.flatMap((level) => (byLevel.has(level) ? [{ level, labs: byLevel.get(level)! }] : []));
 }

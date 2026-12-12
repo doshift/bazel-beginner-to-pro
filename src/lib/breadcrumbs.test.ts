@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { breadcrumbsFor } from './breadcrumbs';
-import { getTopic } from '#lib/data/lookup';
+import { getLab, getTopic } from '#lib/data/lookup';
+import { PATTERNS } from '#lib/data/patterns';
 
 describe('breadcrumbsFor', () => {
   it('home', () => {
@@ -20,5 +21,26 @@ describe('breadcrumbsFor', () => {
   });
   it('unknown topic falls back to Learn', () => {
     expect(breadcrumbsFor('/learn/nope')).toEqual([{ label: 'Home', href: '/' }, { label: 'Learn' }]);
+  });
+});
+
+describe('breadcrumbsFor labs and patterns', () => {
+  it('lab detail', () => {
+    expect(breadcrumbsFor('/labs/skyframe-dags')).toEqual([
+      { label: 'Home', href: '/' },
+      { label: 'Labs', href: '/labs' },
+      { label: getLab('skyframe-dags')?.title ?? 'skyframe-dags' },
+    ]);
+  });
+  it('pattern detail', () => {
+    const p = PATTERNS[0];
+    expect(breadcrumbsFor(`/patterns/${p.id}`)).toEqual([
+      { label: 'Home', href: '/' },
+      { label: 'Patterns', href: '/patterns' },
+      { label: p.title },
+    ]);
+  });
+  it('unknown detail id falls back to the section', () => {
+    expect(breadcrumbsFor('/labs/nope')).toEqual([{ label: 'Home', href: '/' }, { label: 'Labs' }]);
   });
 });

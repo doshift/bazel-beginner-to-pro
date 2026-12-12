@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { LABS } from '#lib/data/labs';
 import {
+  labGroups,
   levelProgress,
   nextIncomplete,
   orderedTopics,
   prevNext,
   sortRecommended,
   topicsForLevel,
+  topicsUsingLab,
+  topicsUsingPattern,
 } from '#lib/navigation';
 
 describe('orderedTopics', () => {
@@ -56,5 +60,36 @@ describe('sortRecommended', () => {
   });
   it('is unchanged for null', () => {
     expect(sortRecommended(items, null).map((i) => i.n)).toEqual([1, 2, 3, 4]);
+  });
+});
+
+describe('topicsUsingLab / topicsUsingPattern / labGroups', () => {
+  it('topicsUsingLab returns topics whose labLinks include the lab, in path order', () => {
+    const topic = orderedTopics().find((t) => t.labLinks.length > 0)!;
+    const id = topic.labLinks[0].labId;
+    const r = topicsUsingLab(id);
+    expect(r.map((t) => t.id)).toContain(topic.id);
+    expect(r.every((t) => t.labLinks.some((l) => l.labId === id))).toBe(true);
+    expect(r).toEqual(orderedTopics().filter((t) => r.includes(t)));
+  });
+  it('topicsUsingLab is empty for unknown', () => {
+    expect(topicsUsingLab('nope')).toEqual([]);
+  });
+  it('topicsUsingPattern', () => {
+    const topic = orderedTopics().find((t) => t.patternIds.length > 0)!;
+    expect(topicsUsingPattern(topic.patternIds[0]).map((t) => t.id)).toContain(topic.id);
+    expect(topicsUsingPattern('nope')).toEqual([]);
+  });
+  it('labGroups places every lab exactly once under its first-linking level', () => {
+    const groups = labGroups();
+    const ids = groups.flatMap((g) => g.labs.map((l) => l.id));
+    expect(ids.sort()).toEqual(LABS.map((l) => l.id).sort());
+    for (const g of groups) {
+      for (const lab of g.labs) {
+        if (g.level === null) expect(topicsUsingLab(lab.id)).toEqual([]);
+        else expect(topicsUsingLab(lab.id)[0].level).toBe(g.level);
+      }
+    }
+    expect(groups.every((g) => g.labs.length > 0)).toBe(true);
   });
 });
