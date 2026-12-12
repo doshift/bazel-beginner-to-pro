@@ -54,3 +54,17 @@ describe('breadcrumbsFor videos', () => {
     ]);
   });
 });
+
+describe('breadcrumbsFor drills and sections', () => {
+  it('drill page', () => {
+    expect(breadcrumbsFor('/drills/wb-1-skyframe')).toEqual([
+      { label: 'Home', href: '/' },
+      { label: 'Drills', href: '/drills' },
+      { label: 'Skyframe & The 3 Layered DAGs' },
+    ]);
+  });
+  it('toolkit and hands-on', () => {
+    expect(breadcrumbsFor('/toolkit')).toEqual([{ label: 'Home', href: '/' }, { label: 'Toolkit' }]);
+    expect(breadcrumbsFor('/hands-on')).toEqual([{ label: 'Home', href: '/' }, { label: 'Hands-on' }]);
+  });
+});

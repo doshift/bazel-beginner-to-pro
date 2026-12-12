@@ -9,16 +9,6 @@ export default defineConfig({
     tailwindcss(),
     sveltekit({
       adapter: adapter(),
-      prerender: {
-        // TEMPORARY (remove in Task 12): the sidebar links to section pages built in later
-        // tasks. Only 404s under these not-yet-built prefixes are tolerated; any other
-        // broken link (including under /learn) still fails the build.
-        handleHttpError: ({ status, path, message }) => {
-          const pending = ['/drills', '/toolkit', '/hands-on'];
-          if (status === 404 && pending.some((p) => path === p || path.startsWith(p + '/'))) return;
-          throw new Error(message || `${status} ${path}`);
-        },
-      },
     }),
   ],
   test: {
