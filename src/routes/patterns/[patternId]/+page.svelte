@@ -3,6 +3,7 @@
   import PatternLesson from '#lib/components/lesson/PatternLesson.svelte';
   import { Badge } from '#lib/components/ui/badge/index.js';
   import { topicsUsingPattern } from '#lib/navigation';
+  import { appHref } from '#lib/paths';
 
   let { data } = $props();
 
@@ -24,7 +25,7 @@
     <p class="text-muted-foreground">{pattern.oneLiner}</p>
     {#if topics.length > 0}
       <p class="text-sm">Related chapters:
-        {#each topics as t, i (t.id)}{i > 0 ? ' · ' : ' '}<a href="/learn/{t.id}" class="underline underline-offset-4">{t.blockNumber}. {t.title}</a>{/each}
+        {#each topics as t, i (t.id)}{i > 0 ? ' · ' : ' '}<a href={appHref(`/learn/${t.id}`)} class="underline underline-offset-4">{t.blockNumber}. {t.title}</a>{/each}
       </p>
     {/if}
   </header>

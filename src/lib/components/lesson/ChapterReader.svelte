@@ -7,6 +7,7 @@
   import { WHITEBOARD_DRILLS } from '#lib/data/whiteboard';
   import { WORKED_LESSONS } from '#lib/data/workedLessons';
   import { prevNext } from '#lib/navigation';
+  import { appHref } from '#lib/paths';
   import type { Topic } from '#lib/types/bazel';
 
   let { topic }: { topic: Topic } = $props();
@@ -25,7 +26,7 @@
 {#key topic.id}
   <article class="mx-auto flex max-w-4xl flex-col gap-5">
     <header class="flex flex-col items-start gap-2">
-      <p class="text-sm text-muted-foreground"><a href="/chapters#module-{topic.level}" class="text-primary underline-offset-4 hover:underline">Module {topic.level} · {level?.name}</a> / Chapter {topic.blockNumber}</p>
+      <p class="text-sm text-muted-foreground"><a href={appHref(`/chapters#module-${topic.level}`)} class="text-primary underline-offset-4 hover:underline">Module {topic.level} · {level?.name}</a> / Chapter {topic.blockNumber}</p>
       <h1 class="max-w-3xl text-3xl font-bold tracking-tight md:text-4xl">{topic.title}</h1>
     </header>
 
@@ -61,23 +62,23 @@
       <summary class="cursor-pointer font-semibold">Labs &amp; references</summary>
       <ul class="mt-3 flex flex-col gap-2 text-sm">
         {#each topic.labLinks as lab (lab.labId)}
-          <li>Lab · <a class="underline underline-offset-4" href="/labs/{lab.labId}">{lab.label}</a></li>
+          <li>Lab · <a class="underline underline-offset-4" href={appHref(`/labs/${lab.labId}`)}>{lab.label}</a></li>
         {/each}
         {#if video}
-          <li>Animation · <a class="underline underline-offset-4" href="/videos/{video.id}">{video.title}</a></li>
+          <li>Animation · <a class="underline underline-offset-4" href={appHref(`/videos/${video.id}`)}>{video.title}</a></li>
         {/if}
         {#each patterns as pattern (pattern.id)}
-          <li>Compare code and diagrams · <a class="underline underline-offset-4" href="/patterns/{pattern.id}">{pattern.title}</a></li>
+          <li>Compare code and diagrams · <a class="underline underline-offset-4" href={appHref(`/patterns/${pattern.id}`)}>{pattern.title}</a></li>
         {/each}
         {#if topic.lessonId === 'command-execution-flow'}
-          <li>Source tour · <a class="underline underline-offset-4" href="/hands-on">Browse the supplied dashboard project</a></li>
+          <li>Source tour · <a class="underline underline-offset-4" href={appHref('/hands-on')}>Browse the supplied dashboard project</a></li>
         {:else if topic.lessonId === 'gateway-ecu-walkthrough'}
-          <li>Presentation · <a class="underline underline-offset-4" href="/presentation#component-blueprint">Map the embedded system’s parts</a></li>
+          <li>Presentation · <a class="underline underline-offset-4" href={appHref('/presentation#component-blueprint')}>Map the embedded system’s parts</a></li>
         {:else if topic.lessonId === 'cache-bwob'}
-          <li>Presentation · <a class="underline underline-offset-4" href="/presentation#cloud-cache">Design a cloud cache</a> or <a class="underline underline-offset-4" href="/presentation#remote-execution">add remote execution workers</a></li>
+          <li>Presentation · <a class="underline underline-offset-4" href={appHref('/presentation#cloud-cache')}>Design a cloud cache</a> or <a class="underline underline-offset-4" href={appHref('/presentation#remote-execution')}>add remote execution workers</a></li>
         {:else if topic.lessonId === 'fleet-decision'}
           {#each WHITEBOARD_DRILLS as drill (drill.id)}
-            <li>Whiteboard · <a class="underline underline-offset-4" href="/drills/{drill.id}">{drill.title}</a></li>
+            <li>Whiteboard · <a class="underline underline-offset-4" href={appHref(`/drills/${drill.id}`)}>{drill.title}</a></li>
           {/each}
         {/if}
       </ul>
@@ -85,12 +86,12 @@
     </div>
     <nav aria-label="Chapter navigation" class="flex w-full flex-wrap items-center justify-between gap-3">
       {#if nav.prev}
-        <a class="text-sm underline underline-offset-4" href="/learn/{nav.prev.id}">← Previous chapter</a>
+        <a class="text-sm underline underline-offset-4" href={appHref(`/learn/${nav.prev.id}`)}>← Previous chapter</a>
       {/if}
       {#if nav.next}
-        <a href="/learn/{nav.next.id}" rel="next" class="font-semibold text-primary underline underline-offset-4">Next: {nav.next.title} →</a>
+        <a href={appHref(`/learn/${nav.next.id}`)} rel="next" class="font-semibold text-primary underline underline-offset-4">Next: {nav.next.title} →</a>
       {:else}
-        <a href="/chapters" class="underline underline-offset-4">Return to contents →</a>
+        <a href={appHref('/chapters')} class="underline underline-offset-4">Return to contents →</a>
       {/if}
     </nav>
   </article>

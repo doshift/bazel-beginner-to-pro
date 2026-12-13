@@ -8,6 +8,7 @@
   import { PATTERNS } from '#lib/data/patterns';
   import { WHITEBOARD_DRILLS } from '#lib/data/whiteboard';
   import { levelProgress, topicsForLevel } from '#lib/navigation';
+  import { appHref, stripBase } from '#lib/paths';
   import { mounted } from '#lib/stores/mounted.svelte';
   import { progress } from '#lib/stores/progress.svelte';
   import { ANIMATION_VIDEOS } from '#lib/utils/animationEngine';
@@ -24,8 +25,9 @@
   ];
 
   const levels = LEVELS.map((l) => ({ ...l, topics: topicsForLevel(l.id) }));
+  const currentPath = $derived(stripBase(page.url.pathname));
   const currentTopicId = $derived(
-    page.url.pathname.startsWith('/learn/') ? page.url.pathname.split('/')[2] : undefined,
+    currentPath.startsWith('/learn/') ? currentPath.split('/')[2] : undefined,
   );
 
   // Groups the user toggled explicitly; otherwise open iff they contain the current route.
@@ -37,7 +39,7 @@
 
 <Sidebar.Sidebar>
   <Sidebar.Header>
-    <a href="/" class="px-2 py-1 text-sm font-semibold" onclick={closeMobile}>Learning path</a>
+    <a href={appHref('/')} class="px-2 py-1 text-sm font-semibold" onclick={closeMobile}>Learning path</a>
   </Sidebar.Header>
   <Sidebar.Content>
     {#each levels as level (level.id)}
@@ -70,7 +72,7 @@
                     <Sidebar.MenuButton isActive={current}>
                       {#snippet child({ props })}
                         <a
-                          href="/learn/{topic.id}"
+                          href={appHref(`/learn/${topic.id}`)}
                           {...props}
                           aria-current={current ? 'page' : undefined}
                           onclick={closeMobile}
@@ -97,12 +99,12 @@
       <Sidebar.GroupContent>
         <Sidebar.Menu>
           {#each links as link (link.href)}
-            {@const active = page.url.pathname.startsWith(link.href)}
+            {@const active = currentPath.startsWith(link.href)}
             <Sidebar.MenuItem>
               <Sidebar.MenuButton isActive={active}>
                 {#snippet child({ props })}
                   <a
-                    href={link.href}
+                    href={appHref(link.href)}
                     {...props}
                     aria-current={active ? 'page' : undefined}
                     onclick={closeMobile}

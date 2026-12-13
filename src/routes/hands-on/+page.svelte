@@ -3,6 +3,7 @@
   import CodeBlock from '#lib/components/CodeBlock.svelte';
   import LabRenderer from '#lib/components/LabRenderer.svelte';
   import * as Tabs from '#lib/components/ui/tabs/index.js';
+  import { appHref } from '#lib/paths';
   import guide from '/hands-on-lab/LAB_GUIDE.md?raw';
 
   type Part = { kind: 'html'; html: string } | { kind: 'code'; lang: string; code: string };
@@ -62,7 +63,7 @@ bazel build //ivi/image:ivi_demo \\
   <header class="space-y-2">
     <h1 class="text-3xl font-bold tracking-tight">Hands-on Projects</h1>
     <p class="text-muted-foreground">
-      The course uses <code>ivi-ecu-project/</code> for the dashboard warning, software tests and application archive. Follow the <a class="underline underline-offset-4" href="/learn/d2-gateway-ecu-greenfield">dashboard chapter</a> for the guided explanation. The second tab is a separate, smaller project for comparing Make and Bazel.
+      The course uses <code>ivi-ecu-project/</code> for the dashboard warning, software tests and application archive. Follow the <a class="underline underline-offset-4" href={appHref('/learn/d2-gateway-ecu-greenfield')}>dashboard chapter</a> for the guided explanation. The second tab is a separate, smaller project for comparing Make and Bazel.
     </p>
   </header>
 
@@ -77,12 +78,12 @@ bazel build //ivi/image:ivi_demo \\
       <section class="space-y-2">
         <h2 class="text-xl font-semibold">Run it locally</h2>
         <CodeBlock filename="shell · ivi-ecu-project/" code={quickCmds} variant="good" />
-        <a class="text-sm underline underline-offset-4" href="/learn/d2-gateway-ecu-greenfield">Return to the dashboard warning chapter</a>
+        <a class="text-sm underline underline-offset-4" href={appHref('/learn/d2-gateway-ecu-greenfield')}>Return to the dashboard warning chapter</a>
       </section>
     </Tabs.Content>
 
     <Tabs.Content value="legacy-sandbox" class="pt-4">
-      <p class="mb-3 text-sm">This is the separate Make/Bazel comparison project. Use its results in <a class="underline underline-offset-4" href="/learn/d2-b2-make-parity-hil">the hardware handoff chapter</a>.</p>
+      <p class="mb-3 text-sm">This is the separate Make/Bazel comparison project. Use its results in <a class="underline underline-offset-4" href={appHref('/learn/d2-b2-make-parity-hil')}>the hardware handoff chapter</a>.</p>
       <article class="prose max-w-none dark:prose-invert">
         {#each parts as part, i (i)}
           {#if part.kind === 'html'}

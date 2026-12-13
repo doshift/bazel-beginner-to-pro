@@ -1,6 +1,7 @@
 <script lang="ts">
   import { LEVELS } from '#lib/data/levels';
   import { topicsForLevel } from '#lib/navigation';
+  import { appHref } from '#lib/paths';
 
   const modules = LEVELS.map((level) => ({ ...level, chapters: topicsForLevel(level.id) }));
 </script>
@@ -23,7 +24,7 @@
           <ol class="flex flex-col gap-1" aria-label="Module {module.id} chapters">
             {#each module.chapters as chapter (chapter.id)}
               <li>
-                <a class="flex items-baseline gap-3 rounded px-2 py-2 hover:bg-muted focus-visible:outline-primary" href="/learn/{chapter.id}">
+                <a class="flex items-baseline gap-3 rounded px-2 py-2 hover:bg-muted focus-visible:outline-primary" href={appHref(`/learn/${chapter.id}`)}>
                   <span class="font-mono text-sm text-muted-foreground">{String(chapter.blockNumber).padStart(2, '0')}</span>
                   <span class="font-medium">{chapter.title}</span>
                 </a>

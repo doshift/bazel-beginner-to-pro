@@ -3,12 +3,22 @@ import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
 
+const runtimeEnv = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+const rawBase = runtimeEnv?.BASE_PATH ?? '';
+const base = (rawBase && rawBase !== '/' ? `/${rawBase.replace(/^\/+|\/+$/g, '')}` : '') as '' | `/${string}`;
+
 // SvelteKit 3 takes its configuration here; svelte.config.js is no longer read.
 export default defineConfig({
   plugins: [
     tailwindcss(),
     sveltekit({
-      adapter: adapter(),
+      adapter: adapter({
+        fallback: '404.html',
+      }),
+      paths: {
+        base,
+        relative: false,
+      },
     }),
   ],
   build: {

@@ -5,6 +5,7 @@
   import { Button } from '#lib/components/ui/button/index.js';
   import { Badge } from '#lib/components/ui/badge/index.js';
   import { mounted } from '#lib/stores/mounted.svelte';
+  import { appHref } from '#lib/paths';
   import { progress } from '#lib/stores/progress.svelte';
   import type { Topic } from '#lib/types/bazel';
 
@@ -53,7 +54,7 @@
           <Badge variant="outline">{active.durationLabel}</Badge>
         </div>
         <h3 class="text-base font-semibold">{active.title}</h3>
-        <a class="text-sm underline underline-offset-4" href="/learn/{active.id}#syntax-lesson">Revisit the diagram and syntax</a>
+        <a class="text-sm underline underline-offset-4" href={appHref(`/learn/${active.id}#syntax-lesson`)}>Revisit the diagram and syntax</a>
         <ul class="list-disc space-y-2 pl-4 text-sm text-muted-foreground">
           {#each active.concepts as [heading, explanation] (heading)}
             <li><strong>{heading}.</strong> <GlossaryText text={explanation} /></li>

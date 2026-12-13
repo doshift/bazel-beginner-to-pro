@@ -3,6 +3,7 @@
   import { ANIMATION_VIDEOS } from '#lib/utils/animationEngine';
   import { VIDEO_LESSON } from '#lib/data/workedLessons';
   import { topicsUsingLab, topicsUsingVideo } from '#lib/navigation';
+  import { appHref } from '#lib/paths';
 
   let { data } = $props();
 
@@ -25,7 +26,7 @@
     {#if topics.length > 0}
       <p class="text-sm">
         Back to the story:
-        {#each topics as t, i (t.id)}{i > 0 ? ', ' : ' '}<a href="/learn/{t.id}" class="underline underline-offset-4">{t.title}</a>{/each}
+        {#each topics as t, i (t.id)}{i > 0 ? ', ' : ' '}<a href={appHref(`/learn/${t.id}`)} class="underline underline-offset-4">{t.title}</a>{/each}
       </p>
     {/if}
   </header>

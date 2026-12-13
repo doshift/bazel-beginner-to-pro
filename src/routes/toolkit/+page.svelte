@@ -3,6 +3,7 @@
   import BazelrcBuilder from '#lib/components/BazelrcBuilder.svelte';
   import TriageCards from '#lib/components/TriageCards.svelte';
   import * as Tabs from '#lib/components/ui/tabs/index.js';
+  import { appHref } from '#lib/paths';
 
   let tab = $state('bazelrc');
 
@@ -21,7 +22,7 @@
 <div class="space-y-6">
   <header class="space-y-2">
     <h1 class="text-3xl font-bold tracking-tight">.bazelrc Builder & Rapid Triage Playbooks</h1>
-    <p class="text-muted-foreground">Use these tools after <a href="/learn/d1-b3-caching-bwob" class="underline underline-offset-4">the caching chapter</a> to draft a configuration or investigate a build. They don’t configure a real cloud service.</p>
+    <p class="text-muted-foreground">Use these tools after <a href={appHref('/learn/d1-b3-caching-bwob')} class="underline underline-offset-4">the caching chapter</a> to draft a configuration or investigate a build. They don’t configure a real cloud service.</p>
   </header>
 
   <Tabs.Root bind:value={tab}>

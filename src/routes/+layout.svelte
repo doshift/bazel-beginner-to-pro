@@ -5,6 +5,7 @@
   import { page } from '$app/state';
   import GlossaryTooltipHost from '#lib/components/GlossaryTooltipHost.svelte';
   import { Toaster } from '#lib/components/ui/sonner/index.js';
+  import { appHref } from '#lib/paths';
   import { mounted } from '#lib/stores/mounted.svelte';
 
   let { children } = $props();
@@ -29,10 +30,10 @@
   <a class="sr-only focus:not-sr-only" href="#course-main">Skip to content</a>
   <header class="border-b bg-card">
     <nav aria-label="Course navigation" class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
-      <a href="/" class="font-semibold tracking-tight">Bazel Mastery</a>
+      <a href={appHref('/')} class="font-semibold tracking-tight">Bazel Mastery</a>
       <div class="flex gap-4 text-sm">
-        <a href="/chapters" aria-current={page.route.id === '/chapters' ? 'page' : undefined} class="hover:underline">Contents</a>
-        <a href="/reference" aria-current={page.route.id === '/reference' ? 'page' : undefined} class={!inReader ? 'font-semibold text-primary' : 'hover:underline'}>Reference library</a>
+        <a href={appHref('/chapters')} aria-current={page.route.id === '/chapters' ? 'page' : undefined} class="hover:underline">Contents</a>
+        <a href={appHref('/reference')} aria-current={page.route.id === '/reference' ? 'page' : undefined} class={!inReader ? 'font-semibold text-primary' : 'hover:underline'}>Reference library</a>
       </div>
     </nav>
   </header>

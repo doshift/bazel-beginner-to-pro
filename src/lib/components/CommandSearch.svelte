@@ -3,6 +3,7 @@
   import * as Command from '#lib/components/ui/command/index.js';
   import { searchUi } from '#lib/stores/search.svelte';
   import { buildSearchIndex, filterSearch, type SearchItem } from '#lib/search';
+  import { appHref } from '#lib/paths';
 
   const ORDER: SearchItem['type'][] = ['Page', 'Topic', 'Lab', 'Video', 'Pattern', 'Drill', 'Triage'];
   const GROUP_LABEL: Record<SearchItem['type'], string> = {
@@ -39,7 +40,7 @@
 
   function select(item: SearchItem) {
     searchUi.open = false;
-    void goto(item.href);
+    void goto(appHref(item.href));
   }
 </script>
 

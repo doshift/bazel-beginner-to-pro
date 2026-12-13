@@ -2,6 +2,7 @@
   import { Badge } from '#lib/components/ui/badge/index.js';
   import * as Card from '#lib/components/ui/card/index.js';
   import RecommendedBadge from './RecommendedBadge.svelte';
+  import { appHref } from '#lib/paths';
   import type { PatternEntry, PatternSeverity } from '#lib/types/bazel';
 
   let { pattern }: { pattern: PatternEntry } = $props();
@@ -20,7 +21,7 @@
       <RecommendedBadge roles={pattern.roles} />
     </div>
     <Card.Title>
-      <a href="/patterns/{pattern.id}" class="hover:underline">{pattern.title}</a>
+      <a href={appHref(`/patterns/${pattern.id}`)} class="hover:underline">{pattern.title}</a>
     </Card.Title>
     <Card.Description>{pattern.oneLiner}</Card.Description>
   </Card.Header>

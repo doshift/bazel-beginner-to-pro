@@ -4,9 +4,10 @@
   import { Badge } from '#lib/components/ui/badge/index.js';
   import * as Card from '#lib/components/ui/card/index.js';
   import { DIAGNOSTICS } from '#lib/data/whiteboard';
+  import { appHref } from '#lib/paths';
 </script>
 
-<p class="mb-3 text-sm">Gather evidence before changing the build. If the Bazel IVI binary differs from the old Yocto/Make output, <a class="underline underline-offset-4" href="/labs/make-parity-hil">compare normalized software parity with the separate hardware check</a>.</p>
+<p class="mb-3 text-sm">Gather evidence before changing the build. If the Bazel IVI binary differs from the old Yocto/Make output, <a class="underline underline-offset-4" href={appHref('/labs/make-parity-hil')}>compare normalized software parity with the separate hardware check</a>.</p>
 <div id="triage" class="grid scroll-mt-20 gap-4 lg:grid-cols-2">
   {#each DIAGNOSTICS as d (d.id)}
     <Card.Root>

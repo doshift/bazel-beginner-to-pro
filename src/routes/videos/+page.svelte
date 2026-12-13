@@ -5,6 +5,7 @@
   import { videoMeta } from '#lib/data/videos';
   import { VIDEO_LESSON } from '#lib/data/workedLessons';
   import { sortRecommended, topicsUsingVideo } from '#lib/navigation';
+  import { appHref } from '#lib/paths';
   import { mounted } from '#lib/stores/mounted.svelte';
   import { role } from '#lib/stores/role.svelte';
   import { ROLE_LABELS } from '#lib/components/roles';
@@ -32,7 +33,7 @@
         <Card.Root class="h-full">
           <Card.Header>
             <RecommendedBadge roles={v.roles} />
-            <Card.Title><a href="/videos/{v.id}" class="hover:underline">{v.title}</a></Card.Title>
+            <Card.Title><a href={appHref(`/videos/${v.id}`)} class="hover:underline">{v.title}</a></Card.Title>
             <Card.Description>{v.durationSec}s</Card.Description>
           </Card.Header>
           <Card.Content class="space-y-2 text-sm">
@@ -42,10 +43,10 @@
             {#if v.topics.length > 0}
               <p>
                 In topic:
-                {#each v.topics as t, i (t.id)}{i > 0 ? ', ' : ' '}<a href="/learn/{t.id}" class="underline underline-offset-4">{t.title}</a>{/each}
+                {#each v.topics as t, i (t.id)}{i > 0 ? ', ' : ' '}<a href={appHref(`/learn/${t.id}`)} class="underline underline-offset-4">{t.title}</a>{/each}
               </p>
             {:else}
-              <a class="underline underline-offset-4" href="/labs/{VIDEO_LESSON[v.id]}">Follow this example in the lab</a>
+              <a class="underline underline-offset-4" href={appHref(`/labs/${VIDEO_LESSON[v.id]}`)}>Follow this example in the lab</a>
             {/if}
           </Card.Content>
         </Card.Root>

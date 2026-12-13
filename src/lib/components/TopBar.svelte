@@ -3,6 +3,7 @@
   import { Button } from '#lib/components/ui/button/index.js';
   import { Separator } from '#lib/components/ui/separator/index.js';
   import { SidebarTrigger } from '#lib/components/ui/sidebar/index.js';
+  import { appHref } from '#lib/paths';
   import { searchUi } from '#lib/stores/search.svelte';
   import RolePicker from './RolePicker.svelte';
   import ThemeToggle from './ThemeToggle.svelte';
@@ -13,7 +14,7 @@
 >
   <SidebarTrigger aria-label="Toggle navigation" />
   <Separator orientation="vertical" class="mx-1 h-5" />
-  <a href="/" class="hidden font-semibold tracking-tight sm:inline">Bazel Mastery</a>
+  <a href={appHref('/')} class="hidden font-semibold tracking-tight sm:inline">Bazel Mastery</a>
   <div class="ml-auto flex min-w-0 items-center gap-2">
     <Button
       variant="outline"

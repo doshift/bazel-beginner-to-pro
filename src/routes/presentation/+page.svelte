@@ -21,6 +21,7 @@
   import { getPattern } from '#lib/data/lookup';
   import { SKIP_LIST } from '#lib/data/sprint';
   import { topicsForLevel } from '#lib/navigation';
+  import { appHref } from '#lib/paths';
   import type { PatternEntry } from '#lib/types/bazel';
 
   const TOTAL_SLIDES = 41;
@@ -226,7 +227,7 @@ bazel build //ivi/image:ivi_demo \\
 </div>
 
 <!-- Subtle bottom-right slide indicator -->
-<a href="/chapters" class="fixed bottom-3 left-3 z-40 rounded-full border bg-background px-3 py-1 text-xs font-medium underline underline-offset-2">Contents</a>
+<a href={appHref('/chapters')} class="fixed bottom-3 left-3 z-40 rounded-full border bg-background px-3 py-1 text-xs font-medium underline underline-offset-2">Contents</a>
 <div
   class="pointer-events-none fixed right-4 bottom-3 z-40 rounded-full border border-border/50 bg-background/80 px-3 py-1 font-mono text-[11px] text-muted-foreground tabular-nums backdrop-blur-sm"
   aria-live="polite"
@@ -289,7 +290,7 @@ bazel build //ivi/image:ivi_demo \\
           <span class="font-mono text-xs text-muted-foreground">
             Follow our IVI cockpit from a laptop SIL check to Yocto BSP coexistence · Hover any underlined term like <GlossaryText text="hermetic" />, <GlossaryText text="rootfs" />, or <GlossaryText text="BwoB" /> for an instant 4-year-old explanation.
           </span>
-          <Button href="/learn/{act1Topics[0].id}" variant="outline">Read chapter by chapter</Button>
+          <Button href={appHref(`/learn/${act1Topics[0].id}`)} variant="outline">Read chapter by chapter</Button>
           <Button type="button" size="lg" onclick={() => scrollToSlide(1)}>
             Begin Act 1 ↓
           </Button>

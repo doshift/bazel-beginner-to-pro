@@ -5,6 +5,7 @@
   import { Slider } from '#lib/components/ui/slider/index.js';
   import { Switch } from '#lib/components/ui/switch/index.js';
   import { generateBazelrc } from '#lib/bazelrc';
+  import { appHref } from '#lib/paths';
   import type { BazelrcOptions } from '#lib/types/bazel';
 
   let opts = $state<BazelrcOptions>({
@@ -22,7 +23,7 @@
   const generated = $derived(generateBazelrc(opts));
 </script>
 
-<p class="mb-3 text-sm">A second IVI team wants to reuse cached HMI &amp; daemon artifacts. Before changing flags, <a class="underline underline-offset-4" href="/labs/cache-bwob">trace who reads and writes a cached result</a>. Replace example endpoints and enforce access on your cache proxy.</p>
+<p class="mb-3 text-sm">A second IVI team wants to reuse cached HMI &amp; daemon artifacts. Before changing flags, <a class="underline underline-offset-4" href={appHref('/labs/cache-bwob')}>trace who reads and writes a cached result</a>. Replace example endpoints and enforce access on your cache proxy.</p>
 <div class="grid gap-4 lg:grid-cols-2">
   <Card.Root>
     <Card.Header><Card.Title>Toggle Architectural Guardrails</Card.Title></Card.Header>

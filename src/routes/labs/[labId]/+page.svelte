@@ -2,6 +2,7 @@
   import LabRenderer from '#lib/components/LabRenderer.svelte';
   import WorkedLesson from '#lib/components/lesson/WorkedLesson.svelte';
   import { topicsUsingLab } from '#lib/navigation';
+  import { appHref } from '#lib/paths';
 
   let { data } = $props();
 
@@ -20,7 +21,7 @@
     {#if topics.length > 0}
       <p class="text-sm">
         Practice for:
-        {#each topics as t, i (t.id)}{i > 0 ? ' · ' : ' '}<a href="/learn/{t.id}" class="underline underline-offset-4">Chapter {t.blockNumber}: {t.title}</a>{/each}
+        {#each topics as t, i (t.id)}{i > 0 ? ' · ' : ' '}<a href={appHref(`/learn/${t.id}`)} class="underline underline-offset-4">Chapter {t.blockNumber}: {t.title}</a>{/each}
       </p>
     {/if}
   </header>
