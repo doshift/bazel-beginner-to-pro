@@ -52,12 +52,12 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    padding: 6px 10px;
+    gap: 3px;
+    padding: 8px 12px;
     border-radius: 6px;
-    border: 2px solid color-mix(in srgb, var(--tone) 45%, #2a313c);
+    border: 2px solid color-mix(in srgb, var(--tone) 60%, #334155);
     text-align: center;
-    line-height: 1.25;
+    line-height: 1.3;
     transition: box-shadow 0.15s ease, border-color 0.15s ease;
   }
   .selectable {
@@ -78,12 +78,12 @@
     outline-offset: 3px;
   }
   .label {
-    font-size: 12.5px;
-    font-weight: 600;
+    font-size: 13.5px;
+    font-weight: 700;
   }
   .sublabel {
-    font-size: 10.5px;
-    color: #94a3b8;
+    font-size: 11.5px;
+    color: #cbd5e1;
   }
   :global(.diagram-handle) {
     opacity: 0;

@@ -1,0 +1,46 @@
+{
+  "climate_limits": {
+    "min_c": 16,
+    "max_c": 30
+  },
+  "alerts": [
+    {
+      "id": "0x101",
+      "symbol": "TIRE_PRESSURE_LOW",
+      "threshold": 30,
+      "title": "Tire Pressure Low (<30 PSI)",
+      "severity": "WARNING"
+    },
+    {
+      "id": "0x102",
+      "symbol": "ENGINE_OVERHEAT",
+      "threshold": 105,
+      "title": "Coolant Overheat (>105 C)",
+      "severity": "CRITICAL"
+    },
+    {
+      "id": "0x103",
+      "symbol": "DOOR_AJAR",
+      "threshold": 1,
+      "title": "Driver Door Ajar",
+      "severity": "INFO"
+    }
+  ],
+  "actions": [
+    {
+      "id": "0x201",
+      "symbol": "ACK_ALERT",
+      "label": "Acknowledge Popup"
+    },
+    {
+      "id": "0x202",
+      "symbol": "SET_CLIMATE",
+      "label": "Set Cabin Climate (C)"
+    },
+    {
+      "id": "0x203",
+      "symbol": "TOGGLE_ECO_MODE",
+      "label": "Toggle Eco Drive Mode"
+    }
+  ]
+}

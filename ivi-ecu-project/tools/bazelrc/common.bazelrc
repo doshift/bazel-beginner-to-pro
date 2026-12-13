@@ -1,0 +1,17 @@
+# Hermetic environment: strip host PATH/USER so Action Digests stay deterministic
+common --incompatible_strict_action_env
+
+# Consistent C++17 & reproducible source paths (no host workspace paths in DWARF)
+build --cxxopt=-std=c++17
+build --copt=-Wall
+build --copt=-Wextra
+build --copt=-ffile-prefix-map=.=.
+
+# Show failing test logs immediately
+test --test_output=errors
+
+# Named configs: switch behavior cleanly without CLI flag soup
+build:sim --platforms=//platforms:host_sim
+build:embedded --platforms=//platforms:ivi_arm64_sim
+build:no_popup_filter --//platforms:enable_popup_filter=false
+build:asan --copt=-fsanitize=address --linkopt=-fsanitize=address --copt=-g

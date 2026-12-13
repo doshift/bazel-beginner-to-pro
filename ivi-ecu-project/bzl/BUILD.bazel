@@ -1,0 +1,7 @@
+# Empty BUILD file so //bzl is a valid Bazel package exporting .bzl macros, rules & aspects.
+exports_files([
+    "ivi_component.bzl",
+    "ivi_events_codegen.bzl",
+    "ivi_image.bzl",
+    "sbom_aspect.bzl",
+])

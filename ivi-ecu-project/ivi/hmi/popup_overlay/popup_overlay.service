@@ -1,0 +1,11 @@
+[Unit]
+Description=IVI Real-Time Alert Popup & Touch Overlay
+After=cluster_ui.service
+
+[Service]
+Type=simple
+ExecStart=/opt/ivi/bin/popup_overlay
+Restart=always
+
+[Install]
+WantedBy=ivi-hmi.target

@@ -1,0 +1,6 @@
+# Empty BUILD.bazel marks //bzl as a Bazel package so .bzl files can be loaded via //bzl:*.bzl
+exports_files([
+    "ecu_swc.bzl",
+    "routing_codegen.bzl",
+    "sbom_aspect.bzl",
+])

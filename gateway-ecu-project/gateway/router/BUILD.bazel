@@ -1,0 +1,27 @@
+load("//bzl:ecu_swc.bzl", "gateway_swc")
+
+package(default_visibility = ["//visibility:private"])
+
+# Clean separation:
+# - deps = public header dependencies (//gateway/hal:bus_hal)
+# - implementation_deps = private .cc dependencies (codecs, security, idl) so callers stay decoupled!
+gateway_swc(
+    name = "gateway_router",
+    hdrs = ["gateway_router.h"],
+    srcs = ["gateway_router.cc"],
+    deps = ["//gateway/hal:bus_hal"],
+    implementation_deps = [
+        "//gateway/codecs:frame_codecs",
+        "//gateway/security:secoc_firewall",
+        "//idl:routing_table",
+    ],
+    test_srcs = ["gateway_router_test.cc"],
+    test_deps = [
+        "//gateway/codecs:frame_codecs",
+        "//gateway/security:secoc_firewall",
+    ],
+    visibility = [
+        "//gateway/app:__pkg__",
+        "//sim/ecus:__pkg__",
+    ],
+)

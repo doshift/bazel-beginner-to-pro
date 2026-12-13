@@ -1,0 +1,25 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//bzl:routing_codegen.bzl", "routing_codegen")
+
+package(default_visibility = ["//visibility:private"])
+
+# Step 1: Run our custom Starlark rule (Python host generator -> routing_table.h)
+routing_codegen(
+    name = "routing_table_hdr",
+    spec = "routing_matrix.json",
+    out_header = "routing_table.h",
+    visibility = ["//gateway/app:__pkg__"],
+)
+
+# Step 2: Expose the generated header as a clean header-only cc_library
+cc_library(
+    name = "routing_table",
+    hdrs = [":routing_table_hdr"],
+    visibility = [
+        "//gateway/hal:__pkg__",
+        "//gateway/codecs:__pkg__",
+        "//gateway/router:__pkg__",
+        "//gateway/security:__pkg__",
+        "//sim/ecus:__pkg__",
+    ],
+)

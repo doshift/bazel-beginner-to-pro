@@ -1,0 +1,8 @@
+load("@rules_python//python:defs.bzl", "py_binary")
+
+# Execution tool: runs on the build host (cfg = "exec"), never shipped to the IVI ECU
+py_binary(
+    name = "gen_events",
+    srcs = ["gen_events.py"],
+    visibility = ["//visibility:public"],
+)

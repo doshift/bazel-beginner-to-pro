@@ -13,7 +13,7 @@
     spec,
     selectedId = null,
     onSelect,
-    height = 420
+    height = 470
   }: {
     spec: DiagramSpec;
     selectedId?: string | null;
@@ -134,7 +134,7 @@
         {nodeTypes}
         {edgeTypes}
         fitView
-        fitViewOptions={{ padding: 0.08 }}
+        fitViewOptions={{ padding: 0.05, maxZoom: 1.15 }}
         minZoom={0.2}
         nodesDraggable={false}
         nodesConnectable={false}
@@ -151,6 +151,9 @@
         <Controls showLock={false} />
       </SvelteFlow>
     {/key}
+    <div class="pointer-events-none absolute right-2 bottom-2 rounded border border-border/60 bg-background/85 px-2 py-0.5 font-mono text-[10.5px] text-muted-foreground">
+      Use +/- controls to zoom · Drag to pan
+    </div>
   {:else}
     <div class="placeholder" aria-hidden="true">Loading diagram…</div>
   {/if}

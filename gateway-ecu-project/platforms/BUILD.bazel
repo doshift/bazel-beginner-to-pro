@@ -1,0 +1,47 @@
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+
+package(default_visibility = ["//visibility:public"])
+
+# 1. Custom Hardware Target Axis (declarative alternative to --define=TARGET=...)
+constraint_setting(name = "ecu_target")
+
+constraint_value(
+    name = "target_host_sim",
+    constraint_setting = ":ecu_target",
+)
+
+constraint_value(
+    name = "target_gw_arm_r52",
+    constraint_setting = ":ecu_target",
+)
+
+# 2. Declarative Platform Definitions
+# Inherit host OS/CPU so learners can compile both HAL variants locally with zero extra SDK setup.
+platform(
+    name = "host_sim",
+    parents = ["@platforms//host"],
+    constraint_values = [":target_host_sim"],
+)
+
+platform(
+    name = "gw_arm_r52_sim",
+    parents = ["@platforms//host"],
+    constraint_values = [":target_gw_arm_r52"],
+)
+
+# 3. config_setting() targets used by select() in BUILD.bazel files
+config_setting(
+    name = "is_gw_arm_r52",
+    constraint_values = [":target_gw_arm_r52"],
+)
+
+# 4. Typed Starlark Build Flag (replaces legacy --define=SECOC=1)
+bool_flag(
+    name = "enable_secoc",
+    build_setting_default = True,
+)
+
+config_setting(
+    name = "secoc_enabled",
+    flag_values = {":enable_secoc": "true"},
+)

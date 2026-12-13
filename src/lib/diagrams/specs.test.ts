@@ -13,7 +13,7 @@ import {
 } from './merkle';
 import { PARITY_SPEC, paritySpec } from './parity';
 import { pipelineSpec } from './pipeline';
-import { dagLayersSpec, earlyCutoffSpec, type SkyNodeState } from './skyframe';
+import { cutoffScenarios, dagLayersSpec, earlyCutoffSpec } from './skyframe';
 import type { DiagramSpec } from './types';
 
 /** Every node label, sublabel line and edge label in a spec. */
@@ -200,43 +200,36 @@ describe('embedded specs', () => {
 });
 
 // ---------- Skyframe DAGs ----------
-const SCENARIOS: Record<string, Record<string, SkyNodeState>> = {
-  clean: { math_cc: 'cached', ctrl_cc: 'cached', build_pkg: 'cached', act_math: 'cached', act_ctrl: 'cached', act_link: 'cached', act_test: 'cached' },
-  logic_edit: { math_cc: 'changed', ctrl_cc: 'cached', build_pkg: 'cached', act_math: 'rerun', act_ctrl: 'cached', act_link: 'rerun', act_test: 'rerun' },
-  comment_edit: { math_cc: 'changed', ctrl_cc: 'cached', build_pkg: 'cached', act_math: 'rerun', act_ctrl: 'cached', act_link: 'pruned', act_test: 'pruned' },
-  sibling_build: { math_cc: 'cached', ctrl_cc: 'cached', build_pkg: 'changed', act_math: 'pruned', act_ctrl: 'rerun', act_link: 'rerun', act_test: 'rerun' }
-};
-
 describe('earlyCutoffSpec', () => {
-  const specs = Object.values(SCENARIOS).map(earlyCutoffSpec);
+  const specs = Object.values(cutoffScenarios).map(({ states }) => earlyCutoffSpec(states));
   it('is valid and structure-stable across every scenario', () => expectStable(specs));
   it('keeps every text string and connection', () => {
-    expectTexts(earlyCutoffSpec(SCENARIOS.comment_edit), [
-      'SHA SAME: STOP!', 'math.cc', '//lib/BUILD', 'control.cc',
-      'CppCompile(math)', 'emits math.o', 'CppCompile(control)', 'emits control.o',
-      'CppLink', 'ecu_fw.elf', 'ecu_test', 'SIL suite',
+    expectTexts(earlyCutoffSpec(cutoffScenarios.comment_edit.states), [
+      'SHA SAME: STOP!', 'alert_daemon.cc', 'ivi/daemons/alert_daemon/BUILD.bazel', 'unit test source',
+      'CppCompile(daemon)', 'daemon object bytes', 'CppCompile(test)', 'unit test object bytes',
+      'CppLink', 'alert_daemon_test', 'TestRunner', 'run daemon unit test',
       'DIRTY SOURCE', 'RE-EXECUTED', 'PRUNED (SKIPPED)', 'CACHED HIT'
     ]);
     expect(pairs(specs[0])).toEqual([
-      'act_ctrl->act_link', 'act_link->act_test', 'act_math->act_link',
-      'build_pkg->act_ctrl', 'build_pkg->act_math', 'ctrl_cc->act_ctrl', 'math_cc->act_math'
+      'act_link->act_test', 'build_pkg->compile_daemon', 'build_pkg->compile_test',
+      'compile_daemon->act_link', 'compile_test->act_link', 'daemon_cc->compile_daemon', 'test_cc->compile_test'
     ]);
   });
   it('prunes the downstream link when only a comment changes', () => {
-    const spec = earlyCutoffSpec(SCENARIOS.comment_edit);
+    const spec = earlyCutoffSpec(cutoffScenarios.comment_edit.states);
     const node = (id: string) => spec.nodes.find((n) => n.id === id)!;
-    expect(node('math_cc').tone).toBe('bad');
-    expect(node('act_math').tone).toBe('warn');
+    expect(node('daemon_cc').tone).toBe('bad');
+    expect(node('compile_daemon').tone).toBe('warn');
     expect(node('act_link').tone).toBe('good');
     expect(node('act_link').tone).not.toBe('bad');
     expect(node('act_link').sublabel).toContain('PRUNED (SKIPPED)');
     expect(node('act_test').sublabel).toContain('PRUNED (SKIPPED)');
-    const cutoff = spec.edges.find((e) => e.id === 'act_math-act_link')!;
+    const cutoff = spec.edges.find((e) => e.id === 'daemon-link')!;
     expect(cutoff.hideLabel).toBe(false);
     // A real logic edit re-runs the link instead and shows no cutoff label.
-    const logic = earlyCutoffSpec(SCENARIOS.logic_edit);
+    const logic = earlyCutoffSpec(cutoffScenarios.logic_edit.states);
     expect(logic.nodes.find((n) => n.id === 'act_link')!.tone).toBe('warn');
-    expect(logic.edges.find((e) => e.id === 'act_math-act_link')!.hideLabel).toBe(true);
+    expect(logic.edges.find((e) => e.id === 'daemon-link')!.hideLabel).toBe(true);
   });
 });
 
@@ -251,22 +244,19 @@ describe('dagLayersSpec', () => {
   it('keeps every text string and connection', () => {
     expectTexts(dagLayersSpec('target'), [
       'LAYER 1: TARGET GRAPH (bazel query) — Unconfigured; ALL select() branches visible',
-      '//app:ecu_fw', '//gen:arxml_tool', '//lib:hal (select())',
-      '//lib:hal_arm64 (branch A)', '//lib:hal_x86_sim (branch B)'
+      '//ivi/image:ivi_demo', '//ivi/daemons/alert_daemon', '//ivi/hal:sensor_bridge',
+      'hw_can_sensor_stub.cc', 'virtual_sensors.cc'
     ]);
-    expect(pairs(dagLayersSpec('target'))).toEqual(['app->gen', 'app->hal', 'hal->hal_a', 'hal->hal_b']);
+    expect(pairs(dagLayersSpec('target'))).toEqual(['app->daemon', 'app->hal', 'daemon->hal', 'hal->embedded', 'hal->sim']);
     expectTexts(dagLayersSpec('configured'), [
       'LAYER 2: CONFIGURED TARGET GRAPH (bazel cquery) — Platforms, Transitions & select() resolved!',
-      '//app:ecu_fw', '[target: arm64-opt]', '//gen:arxml_tool', '[exec: linux-x86_64]',
-      '//lib:hal_arm64', 'x86 branch dropped by select()',
-      '//lib:math [exec: x86_64]', 'Same target, 2 configs!',
-      '//lib:math [target: arm64]', 'Zero collision in Skyframe', 'cfg=exec'
+      '//ivi/hal:sensor_bridge', '--config=embedded', 'hw_can_sensor_stub.cc', '//idl:ivi_events',
+      '//idl:ivi_events_hdr', '//tools/codegen:gen_events', 'built for the execution platform', 'cfg=exec'
     ]);
-    expect(pairs(dagLayersSpec('configured'))).toEqual(['app->gen', 'app->hal', 'gen->math_exec', 'hal->math_target']);
+    expect(pairs(dagLayersSpec('configured'))).toEqual(['hal->driver', 'hal->table', 'hdr->tool', 'table->hdr']);
     expectTexts(dagLayersSpec('action'), [
-      'LAYER 3: BIPARTITE ACTION-ARTIFACT GRAPH (bazel aquery) — Exact commands & SHA-256 blobs',
-      'math.cc', 'CppCompile', 'arm-gcc -O2 ...', 'math.o', 'CppLink', 'arm-ld ...', 'ecu_fw.elf',
-      'Pills = Artifacts (Files/Digests) · Rectangles = Actions (Cacheable Commands)'
+      'LAYER 3: ACTION-ARTIFACT GRAPH (bazel aquery) — One path through alert_daemon_test',
+      'alert_daemon_test.cc', 'CppCompile', 'test object file', 'CppLink', 'alert_daemon_test'
     ]);
     expect(pairs(dagLayersSpec('action'))).toEqual(['compile->obj', 'link->elf', 'obj->link', 'src->compile']);
   });

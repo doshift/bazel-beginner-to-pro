@@ -1,0 +1,6 @@
+# Modular .bazelrc entrypoint — every developer and CI node shares these defaults.
+import %workspace%/tools/bazelrc/common.bazelrc
+import %workspace%/tools/bazelrc/ci.bazelrc
+
+# Optional workstation overrides (gitignored; never breaks if absent)
+try-import %workspace%/user.bazelrc

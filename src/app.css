@@ -116,6 +116,39 @@
   overflow-x: auto;
 }
 
+.diagram-canvas-flush {
+  color: var(--foreground);
+  overflow-x: auto;
+}
+
+.diagram-canvas-flush > div {
+  margin-bottom: 0 !important;
+}
+
+.presentation-deck {
+  scroll-snap-type: y mandatory;
+}
+
+.presentation-slide {
+  scroll-snap-align: start;
+}
+
+.glossary-term {
+  text-decoration: underline dotted rgba(76, 154, 255, 0.78);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+  cursor: help;
+  border-radius: 2px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.glossary-term:hover,
+.glossary-term:focus-visible {
+  background-color: rgba(76, 154, 255, 0.16);
+  color: #7cc0ff;
+  outline: none;
+}
+
 /* Clickable SVG nodes: pointer, hover dim, and a visible keyboard focus ring. */
 .svg-clickable {
   cursor: pointer;

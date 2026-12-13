@@ -1,0 +1,16 @@
+load("@rules_cc//cc:defs.bzl", "cc_test")
+
+cc_test(
+    name = "ivi_e2e_sil_test",
+    size = "small",
+    srcs = ["ivi_e2e_sil_test.cc"],
+    tags = ["sil"],
+    deps = [
+        "//ivi/daemons/action_daemon",
+        "//ivi/daemons/alert_daemon",
+        "//ivi/hal:sensor_bridge",
+        "//ivi/hmi/cluster_ui",
+        "//ivi/hmi/popup_overlay",
+        "//ivi/ipc:event_bus",
+    ],
+)

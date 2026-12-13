@@ -1,0 +1,25 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:private"])
+
+# Visibility Firewall: ONLY approved daemons, app demo, and SIL tests may talk to sensor HAL!
+package_group(
+    name = "hal_consumers",
+    packages = [
+        "//ivi/daemons/action_daemon",
+        "//ivi/daemons/alert_daemon",
+        "//ivi/image",
+        "//sim/ivi",
+    ],
+)
+
+cc_library(
+    name = "sensor_bridge",
+    hdrs = ["sensor_bridge.h"],
+    srcs = select({
+        "//platforms:is_ivi_arm64": ["hw_can_sensor_stub.cc"],
+        "//conditions:default": ["virtual_sensors.cc"],
+    }),
+    deps = ["//idl:ivi_events"],
+    visibility = [":hal_consumers"],
+)

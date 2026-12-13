@@ -1,0 +1,32 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+
+package(default_visibility = ["//visibility:private"])
+
+# Isolated linkstamp: ONLY this tiny object re-links on --stamp; all other .o stay cached!
+cc_library(
+    name = "build_info",
+    hdrs = ["build_info.h"],
+    linkstamp = "build_info.cc",
+)
+
+cc_binary(
+    name = "gateway_ecu",
+    srcs = ["main.cc"],
+    deps = [
+        ":build_info",
+        "//gateway/hal:bus_hal",
+        "//gateway/router:gateway_router",
+        "//sim/ecus:ecu_nodes",
+    ],
+    visibility = ["//visibility:public"],
+)
+
+# Immutable release bundle (binary + routing spec) ready for downstream HIL / OTA pipelines
+filegroup(
+    name = "hil_release_bundle",
+    srcs = [
+        ":gateway_ecu",
+        "//idl:routing_table_hdr",
+    ],
+    visibility = ["//visibility:public"],
+)

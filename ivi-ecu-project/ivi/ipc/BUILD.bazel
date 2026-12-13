@@ -1,0 +1,9 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "event_bus",
+    srcs = ["event_bus.cc"],
+    hdrs = ["event_bus.h"],
+    deps = ["//idl:ivi_events"],
+    visibility = ["//ivi:__subpackages__", "//sim:__subpackages__"],
+)

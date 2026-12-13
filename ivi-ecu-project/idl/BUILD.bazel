@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+load("//bzl:ivi_events_codegen.bzl", "ivi_events_codegen")
+
+# Step 1: Custom Starlark Rule (Python host generator -> shared IPC C++ header)
+ivi_events_codegen(
+    name = "ivi_events_hdr",
+    out_header = "ivi_events.h",
+    spec = "ivi_events.json",
+    visibility = ["//ivi/image:__pkg__"],
+)
+
+# Expose base config schema cleanly for packaging into /etc/ivi/ivi_events.json
+exports_files(
+    ["ivi_events.json"],
+    visibility = ["//ivi/image:__pkg__"],
+)
+
+# Step 2: Header-only cc_library shared by HMI UIs, Daemons, HAL & SIL tests
+cc_library(
+    name = "ivi_events",
+    hdrs = [":ivi_events_hdr"],
+    visibility = ["//ivi:__subpackages__", "//sim:__subpackages__"],
+)

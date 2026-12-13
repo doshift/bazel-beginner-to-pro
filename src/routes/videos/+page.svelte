@@ -3,6 +3,7 @@
   import { Badge } from '#lib/components/ui/badge/index.js';
   import * as Card from '#lib/components/ui/card/index.js';
   import { videoMeta } from '#lib/data/videos';
+  import { VIDEO_LESSON } from '#lib/data/workedLessons';
   import { sortRecommended, topicsUsingVideo } from '#lib/navigation';
   import { mounted } from '#lib/stores/mounted.svelte';
   import { role } from '#lib/stores/role.svelte';
@@ -22,7 +23,7 @@
 <div class="space-y-8">
   <header class="space-y-2">
     <h1 class="text-3xl font-bold tracking-tight">Videos</h1>
-    <p class="text-muted-foreground">Animated explainers with chapters, narration and .webm export.</p>
+    <p class="text-muted-foreground">Watch what changes inside a build. After each animation, open the matching diagram and write the syntax that describes it.</p>
   </header>
 
   <ul class="grid gap-3 sm:grid-cols-2">
@@ -43,6 +44,8 @@
                 In topic:
                 {#each v.topics as t, i (t.id)}{i > 0 ? ', ' : ' '}<a href="/learn/{t.id}" class="underline underline-offset-4">{t.title}</a>{/each}
               </p>
+            {:else}
+              <a class="underline underline-offset-4" href="/labs/{VIDEO_LESSON[v.id]}">Follow this example in the lab</a>
             {/if}
           </Card.Content>
         </Card.Root>

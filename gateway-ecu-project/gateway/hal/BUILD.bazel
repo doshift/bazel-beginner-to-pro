@@ -1,0 +1,26 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Architectural Firewall: private by default — ONLY approved gateway packages can touch HAL!
+package(default_visibility = ["//visibility:private"])
+
+package_group(
+    name = "hal_consumers",
+    packages = [
+        "//gateway/codecs",
+        "//gateway/router",
+        "//gateway/security",
+        "//gateway/app",
+        "//sim/ecus",
+    ],
+)
+
+cc_library(
+    name = "bus_hal",
+    hdrs = ["bus_interface.h"],
+    srcs = select({
+        "//platforms:is_gw_arm_r52": ["hw_can_stub.cc"],
+        "//conditions:default": ["virtual_bus.cc"],
+    }),
+    deps = ["//idl:routing_table"],
+    visibility = [":hal_consumers"],
+)

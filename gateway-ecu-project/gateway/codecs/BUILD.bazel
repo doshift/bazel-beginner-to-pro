@@ -1,0 +1,19 @@
+load("//bzl:ecu_swc.bzl", "gateway_swc")
+
+package(default_visibility = ["//visibility:private"])
+
+# Symbolic Macro expands into cc_library(:frame_codecs) + private cc_test(:frame_codecs_test)
+gateway_swc(
+    name = "frame_codecs",
+    hdrs = ["frame_codecs.h"],
+    srcs = ["frame_codecs.cc"],
+    deps = [
+        "//gateway/hal:bus_hal",
+        "//idl:routing_table",
+    ],
+    test_srcs = ["frame_codecs_test.cc"],
+    visibility = [
+        "//gateway/router:__pkg__",
+        "//sim/ecus:__pkg__",
+    ],
+)

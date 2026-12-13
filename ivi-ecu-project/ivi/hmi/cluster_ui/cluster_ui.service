@@ -1,0 +1,11 @@
+[Unit]
+Description=IVI Instrument Cluster HMI Compositor
+After=ivi-ipc.service
+
+[Service]
+Type=simple
+ExecStart=/opt/ivi/bin/cluster_ui
+Restart=always
+
+[Install]
+WantedBy=ivi-hmi.target

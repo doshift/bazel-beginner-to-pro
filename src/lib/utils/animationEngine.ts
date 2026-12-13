@@ -47,17 +47,17 @@ export const ANIMATION_VIDEOS: AnimationVideoSpec[] = [
       {
         timeSec: 7,
         title: '2. Comment Edit Dirties Leaf',
-        caption: 'A developer adds a 1-line comment to fixed_point.cc. Skyframe walks reverse edges upward and marks CppCompile, CppLink, and Test as potentially dirty.'
+        caption: 'A developer adds a comment to alert_daemon.cc. Only alert_daemon compile, test link and test result may need updating — HMI screens stay untouched.'
       },
       {
         timeSec: 14,
         title: '3. Deterministic Compile Runs',
-        caption: 'CppCompile re-runs inside the sandbox and produces fixed_point.o. Because comments do not alter machine code, fixed_point.o has the EXACT same SHA-256!'
+        caption: 'In this example the compiler emits the same router object bytes. That is not guaranteed: a change to debug information could change the digest.'
       },
       {
         timeSec: 20,
         title: '4. Early-Cutoff Shield Fires!',
-        caption: 'Skyframe detects identical output SHA-256 and activates Early Cutoff: CppLink and ecu_test are PRUNED (skipped completely), saving minutes!'
+        caption: 'The daemon object and other inputs still match. The link and alert_daemon_test result can be reused. A timestamp change alone never triggers rebuilds.'
       }
     ]
   },
@@ -546,17 +546,17 @@ function renderSkyframeScene(ctx: CanvasRenderingContext2D, W: number, t: number
   ctx.fillStyle = '#fff';
   ctx.font = '600 12.5px ui-monospace, monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('control.cc', 115, 338);
+  ctx.fillText('alert_daemon_test.cc', 115, 338, 150);
   ctx.fillStyle = '#3fb950';
   ctx.font = '600 10.5px ui-monospace, monospace';
   ctx.fillText('100% CACHED', 115, 360);
   drawArrow(ctx, 195, 344, 525, 224, '#3fb950', 1, true);
 
-  // Node 1: fixed_point.cc
+  // Node 1: router source
   roundRect(ctx, 35, 145, 160, 92, 7, phase >= 1 ? 'rgba(248,81,73,0.16)' : 'rgba(63,185,80,0.12)', srcColor, 2.2);
   ctx.fillStyle = '#fff';
   ctx.font = '700 13px ui-monospace, monospace';
-  ctx.fillText('fixed_point.cc', 115, 178);
+  ctx.fillText('alert_daemon.cc', 115, 178);
   ctx.fillStyle = srcColor;
   ctx.font = '600 10.5px ui-monospace, monospace';
   ctx.fillText(phase >= 1 ? '+ // safety comment' : 'sha256: cd4a75...', 115, 200);
@@ -569,7 +569,7 @@ function renderSkyframeScene(ctx: CanvasRenderingContext2D, W: number, t: number
   ctx.fillText('CppCompile', 350, 178);
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '500 11px ui-monospace, monospace';
-  ctx.fillText('-> fixed_point.o', 350, 198);
+  ctx.fillText('-> daemon object', 350, 198);
   ctx.fillStyle = compColor;
   ctx.fillText(phase === 0 ? 'CACHED' : phase === 1 ? 'MARKED DIRTY' : phase === 2 ? 'RE-RUNNING...' : 'DONE: SAME SHA!', 350, 220);
 
@@ -580,7 +580,7 @@ function renderSkyframeScene(ctx: CanvasRenderingContext2D, W: number, t: number
   ctx.fillText('CppLink', 605, 178);
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '500 11px ui-monospace, monospace';
-  ctx.fillText('-> ecu_fw.elf', 605, 198);
+  ctx.fillText('-> alert_daemon_test', 605, 198, 150);
   ctx.fillStyle = linkColor;
   ctx.fillText(phase === 1 ? 'MAYBE DIRTY' : phase === 3 ? 'PRUNED (SKIP!)' : 'CACHED', 605, 220);
 
@@ -588,10 +588,10 @@ function renderSkyframeScene(ctx: CanvasRenderingContext2D, W: number, t: number
   roundRect(ctx, 740, 145, 130, 92, 7, phase === 3 ? 'rgba(63,185,80,0.2)' : '#1c212b', testColor, 2.2);
   ctx.fillStyle = '#fff';
   ctx.font = '700 13px ui-monospace, monospace';
-  ctx.fillText('ecu_test', 805, 178);
+  ctx.fillText('TestRunner', 805, 178);
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '500 11px ui-monospace, monospace';
-  ctx.fillText('SIL Suite', 805, 198);
+  ctx.fillText('daemon unit test', 805, 198);
   ctx.fillStyle = testColor;
   ctx.fillText(phase === 1 ? 'MAYBE DIRTY' : phase === 3 ? 'PRUNED (SKIP!)' : 'CACHED', 805, 220);
 
@@ -609,7 +609,7 @@ function renderSkyframeScene(ctx: CanvasRenderingContext2D, W: number, t: number
     roundRect(ctx, 240, 262, 420, 44, 6, '#18241d', '#3fb950', 1.6);
     ctx.fillStyle = '#3fb950';
     ctx.font = '600 12px ui-monospace, monospace';
-    ctx.fillText('old fixed_point.o == new fixed_point.o (sha256: 9f86d08...)', 450, 288);
+    ctx.fillText('The router object digest still matches.', 450, 288);
   } else if (phase === 3) {
     // Glowing Early Cutoff Shield at x=480
     const s = easeOutCubic((t - 20) / 0.8);
@@ -623,7 +623,7 @@ function renderSkyframeScene(ctx: CanvasRenderingContext2D, W: number, t: number
     roundRect(ctx, 270, 326, 560, 54, 6, 'rgba(63,185,80,0.14)', '#3fb950', 1.8);
     ctx.fillStyle = '#3fb950';
     ctx.font = '700 13px -apple-system, Inter, sans-serif';
-    ctx.fillText('✓ Early Cutoff saved CppLink + SIL Test (0s spent downstream!)', 550, 358);
+    ctx.fillText('✓ Reuse the link and router unit test result', 550, 358);
     ctx.restore();
   }
 }

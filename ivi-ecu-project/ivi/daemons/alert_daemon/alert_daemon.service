@@ -1,0 +1,11 @@
+[Unit]
+Description=IVI Vehicle Sensor Alert Daemon
+After=can-bus.target
+
+[Service]
+Type=simple
+ExecStart=/opt/ivi/bin/alert_daemon
+Restart=always
+
+[Install]
+WantedBy=ivi-hmi.target

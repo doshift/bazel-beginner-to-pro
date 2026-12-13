@@ -3,13 +3,15 @@
 
   interface Props {
     kind: VisualDiagramKind;
+    side: 'anti' | 'good';
+    description: string;
   }
 
-  let { kind }: Props = $props();
+  let { kind, side, description }: Props = $props();
 </script>
 
 <div class="diagram-canvas dark mb-3">
-  <svg viewBox="0 0 860 190" class="block h-auto w-full select-none" role="img" aria-label="Visual comparison of Anti-Pattern vs Good Pattern">
+  <svg viewBox="{side === 'anti' ? 0 : 433} 0 428 190" class="block h-auto w-full overflow-hidden select-none" role="img" aria-label={description}>
     <!-- Left BAD panel -->
     <rect x="6" y="6" width="415" height="178" rx="6" fill="rgba(248,81,73,0.06)" stroke="rgba(248,81,73,0.45)" stroke-width="1.5" />
     <text x="20" y="26" fill="#f85149" font-size="11" font-family="monospace" font-weight="700">✕ ANTI-PATTERN (AVOID)</text>
@@ -20,18 +22,19 @@
 
     {#if kind === 'monolithic-vs-granular'}
       <rect x="65" y="48" width="290" height="78" rx="6" fill="#2b1a1c" stroke="#f85149" stroke-width="2" />
-      <text x="210" y="80" fill="#fff" font-size="12.5" font-weight="600" text-anchor="middle">//ecu:all_ecu (200 files glob)</text>
-      <text x="210" y="102" fill="#f85149" font-size="10.5" text-anchor="middle">1 file edited -> 100% relinked & retested!</text>
-      <text x="210" y="156" fill="#94a3b8" font-size="11" text-anchor="middle">Zero cache sharing · Slow incremental builds</text>
+      <text x="210" y="80" fill="#fff" font-size="12.5" font-weight="600" text-anchor="middle">//ivi:all_ivi</text>
+      <text x="210" y="102" fill="#f85149" font-size="10.5" text-anchor="middle">glob collects HMI + daemon files into 1 library</text>
+      <text x="210" y="156" fill="#94a3b8" font-size="11" text-anchor="middle">Editing 1 popup invalidates background daemons</text>
 
       <rect x="462" y="48" width="110" height="44" rx="5" fill="#182b1f" stroke="#3fb950" stroke-width="1.8" />
-      <text x="517" y="74" fill="#3fb950" font-size="11" text-anchor="middle">//math (CACHED)</text>
+      <text x="517" y="74" fill="#3fb950" font-size="11" text-anchor="middle">sensor_bridge</text>
       <rect x="592" y="48" width="110" height="44" rx="5" fill="#2c2617" stroke="#e3b341" stroke-width="1.8" />
-      <text x="647" y="74" fill="#e3b341" font-size="11" text-anchor="middle">//pid (REBUILT)</text>
+      <text x="647" y="74" fill="#e3b341" font-size="11" text-anchor="middle">alert_daemon</text>
       <rect x="722" y="48" width="110" height="44" rx="5" fill="#182b1f" stroke="#3fb950" stroke-width="1.8" />
-      <text x="777" y="74" fill="#3fb950" font-size="11" text-anchor="middle">//can (CACHED)</text>
+      <text x="777" y="74" fill="#3fb950" font-size="11" text-anchor="middle">ivi_e2e_sil_test</text>
+      <path d="M590 70h-15l4 -3m-4 3l4 3 M720 70h-15l4 -3m-4 3l4 3" fill="none" stroke="#94a3b8" />
       <rect x="550" y="114" width="190" height="36" rx="5" fill="#21262f" stroke="#4c9aff" />
-      <text x="645" y="136" fill="#e8ecf3" font-size="11" text-anchor="middle">Only impacted test runs!</text>
+      <text x="645" y="136" fill="#e8ecf3" font-size="11" text-anchor="middle">Arrow = declares a dependency</text>
 
     {:else if kind === 'split-include-vs-colocated'}
       <rect x="28" y="46" width="115" height="44" rx="5" fill="#2b1a1c" stroke="#f85149" />
@@ -43,37 +46,35 @@
       <text x="210" y="138" fill="#f85149" font-size="11" text-anchor="middle">Broad -I include hacks · Broken package boundaries</text>
 
       <rect x="462" y="46" width="175" height="62" rx="5" fill="#182b1f" stroke="#3fb950" stroke-width="2" />
-      <text x="549" y="70" fill="#3fb950" font-size="11.5" font-weight="600" text-anchor="middle">ecu/control/</text>
-      <text x="549" y="92" fill="#cbd5e1" font-size="10" text-anchor="middle">BUILD · pid.h · pid.cc · test</text>
+      <text x="549" y="70" fill="#3fb950" font-size="11" font-weight="600" text-anchor="middle">ivi/daemons/alert_daemon/</text>
+      <text x="549" y="92" fill="#cbd5e1" font-size="10" text-anchor="middle">BUILD.bazel · alert_daemon.h</text>
       <rect x="658" y="46" width="175" height="62" rx="5" fill="#182b1f" stroke="#3fb950" stroke-width="2" />
-      <text x="745" y="70" fill="#3fb950" font-size="11.5" font-weight="600" text-anchor="middle">ecu/math/</text>
-      <text x="745" y="92" fill="#cbd5e1" font-size="10" text-anchor="middle">BUILD · fp.h · fp.cc · test</text>
+      <text x="745" y="70" fill="#3fb950" font-size="11.5" font-weight="600" text-anchor="middle">same package</text>
+      <text x="745" y="92" fill="#cbd5e1" font-size="10" text-anchor="middle">alert_daemon.cc + .service + test</text>
       <text x="647" y="142" fill="#3fb950" font-size="11" text-anchor="middle">Strict hdrs/srcs · Zero -I hacks · Clean ownership</text>
 
     {:else if kind === 'public-vs-visibility'}
       <rect x="35" y="52" width="120" height="44" rx="5" fill="#21262f" stroke="#94a3b8" />
-      <text x="95" y="78" fill="#e8ecf3" font-size="11" text-anchor="middle">//app/ui</text>
+      <text x="95" y="78" fill="#e8ecf3" font-size="10" text-anchor="middle">//ivi/hmi/popup_overlay</text>
       <rect x="245" y="52" width="145" height="44" rx="5" fill="#2b1a1c" stroke="#f85149" stroke-width="2" />
-      <text x="317" y="78" fill="#f85149" font-size="11" text-anchor="middle">//hal:raw_registers</text>
+      <text x="317" y="78" fill="#f85149" font-size="10" text-anchor="middle">//ivi/hal:sensor_bridge</text>
       <line x1="155" y1="74" x2="245" y2="74" stroke="#f85149" stroke-width="2.2" />
-      <text x="210" y="142" fill="#f85149" font-size="11" text-anchor="middle">Spaghetti coupling! Anyone imports private guts.</text>
+      <text x="210" y="142" fill="#f85149" font-size="11" text-anchor="middle">Public: HMI UI bypasses daemons to read raw CAN</text>
 
-      <rect x="462" y="52" width="100" height="44" rx="5" fill="#21262f" stroke="#4c9aff" />
-      <text x="512" y="78" fill="#e8ecf3" font-size="11" text-anchor="middle">//control</text>
-      <rect x="596" y="52" width="100" height="44" rx="5" fill="#182b1f" stroke="#3fb950" stroke-width="2" />
-      <text x="646" y="78" fill="#3fb950" font-size="11" text-anchor="middle">//hal:api</text>
-      <rect x="726" y="52" width="108" height="44" rx="5" fill="#1b1f26" stroke="#64748b" stroke-dasharray="4 3" />
-      <text x="780" y="78" fill="#94a3b8" font-size="10.5" text-anchor="middle">:raw (private)</text>
-      <line x1="562" y1="74" x2="596" y2="74" stroke="#3fb950" stroke-width="2" />
-      <line x1="696" y1="74" x2="726" y2="74" stroke="#64748b" stroke-width="1.6" />
-      <text x="646" y="142" fill="#3fb950" font-size="11" text-anchor="middle">Build fails immediately if //app bypasses :hal_api</text>
+      <rect x="454" y="52" width="155" height="44" rx="5" fill="#21262f" stroke="#4c9aff" />
+      <text x="531" y="78" fill="#e8ecf3" font-size="10.5" text-anchor="middle">//ivi/daemons/alert_daemon</text>
+      <rect x="658" y="52" width="180" height="44" rx="5" fill="#182b1f" stroke="#3fb950" stroke-width="2" />
+      <text x="748" y="78" fill="#3fb950" font-size="10.5" text-anchor="middle">//ivi/hal:sensor_bridge</text>
+      <path d="M609 74h47l-6 -4m6 4l-6 4" fill="none" stroke="#3fb950" stroke-width="2" />
+      <text x="646" y="135" fill="#3fb950" font-size="11" text-anchor="middle">Allowed: daemons + //sim/ivi (hal_consumers)</text>
+      <text x="646" y="155" fill="#cbd5e1" font-size="11" text-anchor="middle">Rejected at analysis: //ivi/hmi/popup_overlay</text>
 
     {:else if kind === 'host-vs-hermetic'}
       <rect x="35" y="48" width="160" height="42" rx="5" fill="#2b1a1c" stroke="#f85149" />
       <text x="115" y="73" fill="#e8ecf3" font-size="11" text-anchor="middle">Laptop: /usr/bin/gcc 11</text>
       <rect x="235" y="48" width="160" height="42" rx="5" fill="#2b1a1c" stroke="#f85149" />
       <text x="315" y="73" fill="#e8ecf3" font-size="11" text-anchor="middle">CI: /usr/bin/gcc 13</text>
-      <text x="210" y="135" fill="#f85149" font-size="11.5" font-weight="600" text-anchor="middle">Different Action Digests -> 0% Cache Hit!</text>
+      <text x="210" y="135" fill="#f85149" font-size="11.5" font-weight="600" text-anchor="middle">Same path does not guarantee the same compiler</text>
 
       <rect x="520" y="46" width="255" height="44" rx="5" fill="#182b1f" stroke="#3fb950" stroke-width="2" />
       <text x="647" y="72" fill="#3fb950" font-size="11.5" font-weight="600" text-anchor="middle">Pinned Bzlmod Toolchain (SHA-256)</text>
@@ -116,17 +117,17 @@
       <text x="743" y="70" fill="#3fb950" font-size="11" text-anchor="middle">Remote + BwoB</text>
       <text x="743" y="88" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Shared CI + RBE</text>
       <line x1="632" y1="74" x2="656" y2="74" stroke="#3fb950" stroke-width="2" />
-      <text x="647" y="142" fill="#3fb950" font-size="11" text-anchor="middle">Caches ALL actions · 100% sandboxed</text>
+      <text x="647" y="142" fill="#3fb950" font-size="11" text-anchor="middle">Reusable results for cacheable Bazel actions</text>
 
     {:else if kind === 'timestamps-vs-linkstamp'}
       <rect x="40" y="54" width="340" height="44" rx="5" fill="#2b1a1c" stroke="#f85149" />
-      <text x="210" y="80" fill="#f85149" font-size="11.5" text-anchor="middle">version.h (__DATE__) -> 500 .o files change/sec</text>
-      <text x="210" y="140" fill="#f85149" font-size="11" text-anchor="middle">100% cache miss on every commit & parity fail</text>
+      <text x="210" y="80" fill="#f85149" font-size="11.5" text-anchor="middle">version.h uses __DATE__ and __TIME__</text>
+      <text x="210" y="140" fill="#f85149" font-size="11" text-anchor="middle">Recompiling at a new time can change the bytes</text>
 
       <rect x="465" y="54" width="165" height="44" rx="5" fill="#182b1f" stroke="#3fb950" />
-      <text x="547" y="80" fill="#3fb950" font-size="11" text-anchor="middle">500 .o files (95% HIT)</text>
+      <text x="547" y="80" fill="#3fb950" font-size="11" text-anchor="middle">Stable library objects</text>
       <rect x="660" y="54" width="170" height="44" rx="5" fill="#21262f" stroke="#4c9aff" />
-      <text x="745" y="80" fill="#4c9aff" font-size="11" text-anchor="middle">1 linkstamp (--stamp)</text>
+      <text x="745" y="80" fill="#4c9aff" font-size="11" text-anchor="middle">build_info.cc (linkstamp)</text>
       <line x1="630" y1="76" x2="660" y2="76" stroke="#3fb950" stroke-width="2" />
       <text x="647" y="140" fill="#3fb950" font-size="11" text-anchor="middle">Metadata injected ONLY at final release link</text>
 
@@ -139,7 +140,7 @@
       <rect x="470" y="50" width="350" height="58" rx="5" fill="#182b1f" stroke="#3fb950" />
       <text x="645" y="75" fill="#fff" font-size="11.5" text-anchor="middle">depset pointer DAG (O(1) merge per node)</text>
       <text x="645" y="96" fill="#3fb950" font-size="10.5" text-anchor="middle">Flattened ONCE lazily inside ctx.actions.args()</text>
-      <text x="645" y="148" fill="#3fb950" font-size="11" text-anchor="middle">Constant Analysis RAM at 50,000+ targets</text>
+      <text x="645" y="148" fill="#3fb950" font-size="11" text-anchor="middle">args.add_all(all_files) defers expansion</text>
 
     {:else if kind === 'genrule-vs-starlark'}
       <rect x="45" y="52" width="330" height="54" rx="5" fill="#2b1a1c" stroke="#f85149" />
@@ -154,14 +155,14 @@
 
     {:else if kind === 'flag-soup-vs-platforms'}
       <rect x="40" y="54" width="340" height="52" rx="5" fill="#2b1a1c" stroke="#f85149" />
-      <text x="210" y="78" fill="#f85149" font-size="11" font-family="monospace" text-anchor="middle">--cpu=arm --define=V2 --copt=-DCANFD</text>
-      <text x="210" y="96" fill="#94a3b8" font-size="10" text-anchor="middle">Leaks ARM flags into host codegen tools!</text>
+      <text x="210" y="78" fill="#f85149" font-size="11" font-family="monospace" text-anchor="middle">--cpu=arm --define=VAR=V2 --copt=-DCANFD</text>
+      <text x="210" y="96" fill="#94a3b8" font-size="10" text-anchor="middle">Each caller must repeat the same flag list</text>
       <text x="210" y="146" fill="#f85149" font-size="11" text-anchor="middle">Fragile shell wrappers · Analysis cache thrash</text>
 
       <rect x="465" y="54" width="365" height="52" rx="5" fill="#182b1f" stroke="#3fb950" />
-      <text x="647" y="78" fill="#3fb950" font-size="11" font-family="monospace" text-anchor="middle">--platforms=//platforms:ecu_adas_v2</text>
-      <text x="647" y="96" fill="#cbd5e1" font-size="10" text-anchor="middle">Auto-resolves host (exec) vs ARM (target) toolchains</text>
-      <text x="647" y="146" fill="#3fb950" font-size="11" text-anchor="middle">Declarative constraints + 1:N Split Transitions</text>
+      <text x="647" y="78" fill="#3fb950" font-size="11" font-family="monospace" text-anchor="middle">--platforms=//platforms:ivi_arm64_sim</text>
+      <text x="647" y="96" fill="#cbd5e1" font-size="10" text-anchor="middle">ARM64 IVI constraint selects hw_can_sensor_stub.cc</text>
+      <text x="647" y="146" fill="#3fb950" font-size="11" text-anchor="middle">Host simulation; real board adds ARM64 toolchain</text>
 
     {:else if kind === 'no-sandbox-vs-license-pool'}
       <rect x="40" y="54" width="340" height="52" rx="5" fill="#2b1a1c" stroke="#f85149" />
@@ -172,7 +173,7 @@
       <rect x="465" y="54" width="365" height="52" rx="5" fill="#182b1f" stroke="#3fb950" />
       <text x="647" y="78" fill="#3fb950" font-size="11.5" font-weight="600" text-anchor="middle">FS Sandbox ON + Scoped FlexLM RBE Pool</text>
       <text x="647" y="96" fill="#cbd5e1" font-size="10" text-anchor="middle">Only compiler action reaches local license proxy</text>
-      <text x="647" y="146" fill="#3fb950" font-size="11" text-anchor="middle">100% header isolation preserved everywhere</text>
+      <text x="647" y="146" fill="#3fb950" font-size="11" text-anchor="middle">exec_properties selects the scheduler's licensed pool</text>
 
     {:else if kind === 'hil-in-bazel-vs-bundle'}
       <rect x="40" y="54" width="340" height="52" rx="5" fill="#2b1a1c" stroke="#f85149" />
@@ -183,7 +184,7 @@
       <rect x="465" y="54" width="165" height="52" rx="5" fill="#182b1f" stroke="#3fb950" />
       <text x="547" y="84" fill="#3fb950" font-size="11" text-anchor="middle">Unit + SIL in bazel test</text>
       <rect x="655" y="54" width="175" height="52" rx="5" fill="#21262f" stroke="#e3b341" />
-      <text x="742" y="84" fill="#e3b341" font-size="11" text-anchor="middle">HIL Bundle -> Lab Queue</text>
+      <text x="742" y="84" fill="#e3b341" font-size="11" text-anchor="middle">hil_release_bundle → bench</text>
       <text x="647" y="146" fill="#3fb950" font-size="11" text-anchor="middle">Fast cached SIL + Clean hardware scheduling</text>
 
     {:else if kind === 'dual-build-vs-retirement'}

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import GlossaryText from '#lib/components/GlossaryText.svelte';
   import LabRenderer from '#lib/components/LabRenderer.svelte';
   import { Badge } from '#lib/components/ui/badge/index.js';
   import { Button } from '#lib/components/ui/button/index.js';
@@ -52,7 +53,7 @@
     <div class="space-y-2">
       <Badge variant="secondary">Whiteboard Rehearsal · Drill {drill.order}/{WHITEBOARD_DRILLS.length}</Badge>
       <h1 class="text-3xl font-bold tracking-tight">{drill.title}</h1>
-      <p class="max-w-prose text-muted-foreground">{drill.prompt}</p>
+      <p class="max-w-prose text-muted-foreground"><GlossaryText text={drill.prompt} /></p>
     </div>
 
     <div class="flex items-center gap-2">
@@ -98,7 +99,7 @@
               checked={checkedItems[key] ?? false}
               onCheckedChange={(v) => (checkedItems[key] = v === true)}
             />
-            <label for="check-{key}" class="cursor-pointer text-sm">{item}</label>
+            <label for="check-{key}" class="cursor-pointer text-sm"><GlossaryText text={item} /></label>
           </div>
         {/each}
       </Card.Content>
@@ -111,9 +112,9 @@
       <Card.Content class="space-y-4">
         {#each drill.principalProbes as probe (probe.question)}
           <div class="space-y-1">
-            <div class="text-sm font-semibold">Q: {probe.question}</div>
+            <div class="text-sm font-semibold">Q: <GlossaryText text={probe.question} /></div>
             {#if revealed}
-              <div class="border-l-2 border-green-600 pl-3 text-sm text-muted-foreground">{probe.crispAnswer}</div>
+              <div class="border-l-2 border-green-600 pl-3 text-sm text-muted-foreground"><GlossaryText text={probe.crispAnswer} /></div>
             {:else}
               <div class="text-xs text-muted-foreground italic">
                 Speak your answer out loud first, then click "Reveal Blueprint & Answers".

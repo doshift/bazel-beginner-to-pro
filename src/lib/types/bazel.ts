@@ -1,14 +1,21 @@
 export type WorkbenchView = 'sprint' | 'animations' | 'labs' | 'patterns' | 'whiteboard' | 'tools';
 
 export type VisualLabId =
+  | 'install-setup'
+  | 'command-execution-flow'
   | 'c4-blueprint'
   | 'internals-structure'
   | 'starlark-syntax'
+  | 'gateway-ecu-walkthrough'
   | 'skyframe-dags'
+  | 'release-lifecycle'
+  | 'starlark-debug-lab'
+  | 'build-encyclopedia'
   | 'cache-bwob'
   | 'hash-math-merkle'
   | 'cache-comparison'
   | 'embedded-toolchains'
+  | 'extending-pro'
   | 'make-parity-hil'
   | 'ai-gated-migration';
 
@@ -55,6 +62,22 @@ export interface GateQuestion {
 export type Level = 1 | 2 | 3 | 4;
 export type Role = 'architect' | 'lead' | 'developer';
 
+export type LessonId = VisualLabId | 'fleet-decision';
+
+export interface SyntaxTask {
+  prompt: string;
+  answer: string;
+  explanation: string;
+}
+
+type PictureSymbol = 'sensor' | 'file' | 'label' | 'tool' | 'screen' | 'service' | 'archive'
+  | 'worker' | 'report' | 'cache' | 'board' | 'check' | 'hold' | 'code';
+type PictureNode = [symbol: PictureSymbol, label: string];
+export type ChapterPicture = (
+  | { kind: 'flow' | 'fork' | 'join'; nodes: [PictureNode, PictureNode, PictureNode]; arrows: [string, string]; focus?: string }
+  | { kind: 'sequence'; focus: string }
+) & { takeaway: string };
+
 export interface SprintStep {
   id: string;
   day: 1 | 2;
@@ -63,12 +86,16 @@ export interface SprintStep {
   blockNumber: number;
   durationLabel: string;
   title: string;
+  story: string;
+  lessonId: LessonId;
   visualGoal: string;
-  keyTakeaways: string[];
+  picture: ChapterPicture;
+  concepts: [heading: string, explanation: string][];
+  prediction: string;
+  handoff: string;
   labLinks: { labId: VisualLabId; label: string }[];
   videoId?: AnimationVideoId;
   patternIds: string[];
-  handsOnCmds?: { cmd: string; note: string }[];
   gateQuestion: GateQuestion;
 }
 
@@ -82,6 +109,7 @@ export interface PatternEntry {
   severity: PatternSeverity;
   diagramKind: VisualDiagramKind;
   oneLiner: string;
+  practice: SyntaxTask;
   antiPattern: {
     title: string;
     filename: string;

@@ -2,6 +2,7 @@
   import { Button } from '#lib/components/ui/button/index.js';
   import { Badge } from '#lib/components/ui/badge/index.js';
   import FlowDiagram from '#lib/components/diagram/FlowDiagram.svelte';
+  import GlossaryText from '#lib/components/GlossaryText.svelte';
   import { C4_L1, C4_L2, C4_L3, C4_L4 } from '#lib/diagrams/c4';
   type C4Level = 'L1' | 'L2' | 'L3' | 'L4';
 
@@ -78,7 +79,7 @@
     </div>
     <ul class="m-0 list-disc pl-[18px] text-[13px] text-muted-foreground [&>li]:mb-[5px]">
       {#each activeInfo.bullets as b}
-        <li>{b}</li>
+        <li><GlossaryText text={b} /></li>
       {/each}
     </ul>
   </div>

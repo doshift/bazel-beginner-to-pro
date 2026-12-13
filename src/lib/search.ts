@@ -38,7 +38,7 @@ export function buildSearchIndex(): SearchItem[] {
       href: '/toolkit#triage'
     })),
     { type: 'Page', title: 'Toolkit', subtitle: '.bazelrc builder & triage playbooks', href: '/toolkit' },
-    { type: 'Page', title: 'Hands-on lab', subtitle: 'Bundled C++ Bazel + Make sandbox', href: '/hands-on' }
+    { type: 'Page', title: 'Hands-on projects', subtitle: 'Greenfield IVI ECU: HMI + Daemons -> 1 Image (Bazel 9) + Make sandbox', href: '/hands-on' }
   ];
 }
 

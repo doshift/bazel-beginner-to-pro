@@ -3,14 +3,8 @@
   import { onMount } from 'svelte';
   import { ModeWatcher } from 'mode-watcher';
   import { page } from '$app/state';
-  import AppSidebar from '#lib/components/AppSidebar.svelte';
-  import TopBar from '#lib/components/TopBar.svelte';
-  import CommandSearch from '#lib/components/CommandSearch.svelte';
-  import * as Breadcrumb from '#lib/components/ui/breadcrumb/index.js';
-  import * as Sidebar from '#lib/components/ui/sidebar/index.js';
+  import GlossaryTooltipHost from '#lib/components/GlossaryTooltipHost.svelte';
   import { Toaster } from '#lib/components/ui/sonner/index.js';
-  import { breadcrumbsFor } from '#lib/breadcrumbs';
-  import { isFullWidth } from '#lib/layout';
   import { mounted } from '#lib/stores/mounted.svelte';
 
   let { children } = $props();
@@ -19,36 +13,32 @@
     mounted.value = true;
   });
 
-  const crumbs = $derived(breadcrumbsFor(page.url.pathname));
-  const fullWidth = $derived(isFullWidth(page.url.pathname));
+  const isDeck = $derived(page.route.id === '/presentation');
+  const inReader = $derived(page.route.id === '/' || page.route.id === '/learn/[topicId]' || page.route.id === '/chapters');
 </script>
 
-<ModeWatcher defaultMode="dark" />
-<Toaster />
-<CommandSearch />
+{#if !inReader}
+  <ModeWatcher defaultMode="dark" />
+  <Toaster />
+  <GlossaryTooltipHost />
+{/if}
 
-<Sidebar.Provider>
-  <AppSidebar />
-  <Sidebar.Inset class="min-w-0">
-    <TopBar />
-    <div class="min-w-0 flex-1 px-4 py-6 md:px-8">
-      <Breadcrumb.Root class={['mx-auto mb-4', !fullWidth && 'max-w-4xl']}>
-        <Breadcrumb.List>
-          {#each crumbs as crumb, i (i)}
-            {#if i > 0}<Breadcrumb.Separator />{/if}
-            <Breadcrumb.Item>
-              {#if crumb.href && i < crumbs.length - 1}
-                <Breadcrumb.Link href={crumb.href}>{crumb.label}</Breadcrumb.Link>
-              {:else}
-                <Breadcrumb.Page>{crumb.label}</Breadcrumb.Page>
-              {/if}
-            </Breadcrumb.Item>
-          {/each}
-        </Breadcrumb.List>
-      </Breadcrumb.Root>
-      <div class={['mx-auto min-w-0', !fullWidth && 'max-w-4xl']}>
-        {@render children()}
+{#if isDeck}
+  {@render children()}
+{:else}
+  <a class="sr-only focus:not-sr-only" href="#course-main">Skip to content</a>
+  <header class="border-b bg-card">
+    <nav aria-label="Course navigation" class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+      <a href="/" class="font-semibold tracking-tight">Bazel Mastery</a>
+      <div class="flex gap-4 text-sm">
+        <a href="/chapters" aria-current={page.route.id === '/chapters' ? 'page' : undefined} class="hover:underline">Contents</a>
+        <a href="/reference" aria-current={page.route.id === '/reference' ? 'page' : undefined} class={!inReader ? 'font-semibold text-primary' : 'hover:underline'}>Reference library</a>
       </div>
+    </nav>
+  </header>
+  <main id="course-main" class="min-h-dvh w-full px-5 py-7 md:px-10">
+    <div class="mx-auto max-w-6xl min-w-0">
+      {@render children()}
     </div>
-  </Sidebar.Inset>
-</Sidebar.Provider>
+  </main>
+{/if}

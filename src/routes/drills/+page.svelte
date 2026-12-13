@@ -18,8 +18,8 @@
 
 <div class="space-y-8">
   <header class="space-y-2">
-    <h1 class="text-3xl font-bold tracking-tight">Drills</h1>
-    <p class="text-muted-foreground">Day 2 · {WHITEBOARD_DRILLS.length} timed whiteboard drills. Draw cold, self-grade, then reveal the blueprint.</p>
+    <h1 class="text-3xl font-bold tracking-tight">Architecture Defense Drills</h1>
+    <p class="text-muted-foreground">Optional practice for <a class="underline underline-offset-4" href="/learn/d2-b4-whiteboard-drills">the fleet decision</a>. Sketch your answer first, then reveal a reference diagram and its matching Bazel syntax.</p>
   </header>
 
   <ul class="grid gap-3 sm:grid-cols-2">

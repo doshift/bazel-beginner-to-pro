@@ -1,0 +1,28 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//bzl:ivi_component.bzl", "ivi_component")
+load("//bzl:ivi_image.bzl", "ivi_pkg_layer")
+
+package(default_visibility = ["//visibility:private"])
+
+ivi_component(
+    name = "cluster_ui",
+    hdrs = ["cluster_ui.h"],
+    srcs = ["cluster_ui.cc"],
+    deps = ["//ivi/ipc:event_bus"],
+    test_srcs = ["cluster_ui_test.cc"],
+    visibility = ["//ivi/image:__pkg__", "//sim/ivi:__pkg__"],
+)
+
+cc_binary(
+    name = "cluster_ui_bin",
+    srcs = ["cluster_ui_main.cc"],
+    deps = [":cluster_ui"],
+)
+
+ivi_pkg_layer(
+    name = "cluster_ui_pkg",
+    bin = ":cluster_ui_bin",
+    bin_name = "cluster_ui",
+    systemd_unit = "cluster_ui.service",
+    visibility = ["//ivi/image:__pkg__"],
+)

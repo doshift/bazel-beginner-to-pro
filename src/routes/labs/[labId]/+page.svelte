@@ -1,5 +1,6 @@
 <script lang="ts">
   import LabRenderer from '#lib/components/LabRenderer.svelte';
+  import WorkedLesson from '#lib/components/lesson/WorkedLesson.svelte';
   import { topicsUsingLab } from '#lib/navigation';
 
   let { data } = $props();
@@ -18,13 +19,17 @@
     <p class="text-muted-foreground">{lab.subtitle}</p>
     {#if topics.length > 0}
       <p class="text-sm">
-        Part of:
-        {#each topics as t, i (t.id)}{i > 0 ? ', ' : ' '}<a href="/learn/{t.id}" class="underline underline-offset-4">{t.title}</a>{/each}
+        Practice for:
+        {#each topics as t, i (t.id)}{i > 0 ? ' · ' : ' '}<a href="/learn/{t.id}" class="underline underline-offset-4">Chapter {t.blockNumber}: {t.title}</a>{/each}
       </p>
     {/if}
   </header>
 
   {#key lab.id}
-    <LabRenderer labId={lab.id} />
+    <LabRenderer labId={lab.id} showLesson={false} />
+    <details class="rounded-lg border p-4">
+      <summary class="cursor-pointer font-semibold">Revisit the diagram and practice the syntax</summary>
+      <div class="mt-4"><WorkedLesson lessonId={lab.id} /></div>
+    </details>
   {/key}
 </article>

@@ -8,9 +8,9 @@ const ofType = (t: string) => items.filter((i) => i.type === t);
 describe('buildSearchIndex', () => {
   it('has the expected counts and hrefs per type', () => {
     const topics = ofType('Topic');
-    expect(topics).toHaveLength(8);
+    expect(topics).toHaveLength(15);
     topics.forEach((t) => expect(t.href).toMatch(/^\/learn\/.+/));
-    expect(ofType('Lab')).toHaveLength(10);
+    expect(ofType('Lab')).toHaveLength(17);
     expect(ofType('Video')).toHaveLength(5);
     expect(ofType('Pattern')).toHaveLength(PATTERNS.length);
     expect(ofType('Drill')).toHaveLength(5);

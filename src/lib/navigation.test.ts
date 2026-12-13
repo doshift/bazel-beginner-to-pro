@@ -16,27 +16,34 @@ import {
 describe('orderedTopics', () => {
   it('starts and ends at the expected topics', () => {
     const t = orderedTopics();
-    expect(t[0].id).toBe('d1-b1-foundations');
+    expect(t[0].id).toBe('d0-install-setup');
     expect(t[t.length - 1].id).toBe('d2-b4-whiteboard-drills');
   });
   it('topicsForLevel filters by level', () => {
-    expect(topicsForLevel(1).map((t) => t.id)).toEqual(['d1-b1-foundations', 'd1-b2-skyframe-dags']);
+    expect(topicsForLevel(1).map((t) => t.id)).toEqual([
+      'd0-install-setup',
+      'd0-command-flow-why-bazel',
+      'd1-b1-foundations',
+      'd3-build-encyclopedia',
+    ]);
   });
 });
 
 describe('prevNext', () => {
   it('crosses levels', () => {
-    expect(prevNext('d1-b2-skyframe-dags').next?.id).toBe('d1-b3-caching-bwob');
+    expect(prevNext('d3-build-encyclopedia').next?.id).toBe('d2-gateway-ecu-greenfield');
+    expect(prevNext('d1-b4-starlark-invariants').next?.id).toBe('d1-b3-caching-bwob');
+    expect(prevNext('d4-extending-pro').next?.id).toBe('d2-b2-make-parity-hil');
   });
   it('has no prev on first and no next on last', () => {
-    expect(prevNext('d1-b1-foundations').prev).toBeUndefined();
+    expect(prevNext('d0-install-setup').prev).toBeUndefined();
     expect(prevNext('d2-b4-whiteboard-drills').next).toBeUndefined();
   });
 });
 
 describe('nextIncomplete', () => {
   it('returns the first undone topic', () => {
-    expect(nextIncomplete(['d1-b1-foundations'])?.id).toBe('d1-b2-skyframe-dags');
+    expect(nextIncomplete(['d0-install-setup'])?.id).toBe('d0-command-flow-why-bazel');
   });
   it('returns undefined when all done', () => {
     expect(nextIncomplete(orderedTopics().map((t) => t.id))).toBeUndefined();
@@ -45,7 +52,7 @@ describe('nextIncomplete', () => {
 
 describe('levelProgress', () => {
   it('counts only topics in the level', () => {
-    expect(levelProgress(1, ['d1-b1-foundations', 'gone'])).toEqual({ done: 1, total: 2 });
+    expect(levelProgress(1, ['d1-b1-foundations', 'gone'])).toEqual({ done: 1, total: 4 });
   });
 });
 

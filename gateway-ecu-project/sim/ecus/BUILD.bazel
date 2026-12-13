@@ -1,0 +1,33 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:private"])
+
+cc_library(
+    name = "ecu_nodes",
+    hdrs = ["ecu_nodes.h"],
+    srcs = ["ecu_nodes.cc"],
+    deps = [
+        "//gateway/hal:bus_hal",
+    ],
+    implementation_deps = [
+        "//gateway/codecs:frame_codecs",
+        "//gateway/security:secoc_firewall",
+        "//idl:routing_table",
+    ],
+    visibility = ["//gateway/app:__pkg__"],
+)
+
+# Hermetic End-to-End Software-in-the-Loop (SIL) Multi-ECU Test
+cc_test(
+    name = "gateway_sil_test",
+    srcs = ["gateway_sil_test.cc"],
+    deps = [
+        ":ecu_nodes",
+        "//gateway/codecs:frame_codecs",
+        "//gateway/hal:bus_hal",
+        "//gateway/router:gateway_router",
+        "//gateway/security:secoc_firewall",
+    ],
+    size = "small",
+    tags = ["sil"],
+)

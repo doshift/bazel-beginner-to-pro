@@ -4,10 +4,10 @@ import { completionMessage, continueTarget, showRolePrompt } from './learn';
 
 describe('completionMessage', () => {
   it('names the next topic', () => {
-    expect(completionMessage({ title: 'Caching' })).toBe('Topic complete — next up: Caching');
+    expect(completionMessage({ title: 'Caching' })).toBe('Chapter complete — next up: Caching');
   });
   it('celebrates the end of the path', () => {
-    expect(completionMessage(undefined)).toBe("Topic complete — you've finished the path!");
+    expect(completionMessage(undefined)).toBe("Chapter complete — you've finished the course!");
   });
 });
 

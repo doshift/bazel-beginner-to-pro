@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button } from '#lib/components/ui/button/index.js';
   import FlowDiagram from '#lib/components/diagram/FlowDiagram.svelte';
+  import GlossaryText from '#lib/components/GlossaryText.svelte';
   import { cacheLookupSpec } from '#lib/diagrams/cache';
   type Role = 'dev' | 'ci';
   type Outcome = 'ws_hit' | 'disk_hit' | 'remote_hit' | 'full_miss' | 'vpn_offline';
@@ -73,10 +74,17 @@
     </div>
   </div>
 
-  <FlowDiagram spec={cacheLookupSpec({ role, bwob, ...flow })} />
+  <FlowDiagram spec={cacheLookupSpec({ role, bwob, ...flow })} height={460} />
+
+  <div class="mt-2 flex flex-wrap gap-3 font-mono text-[11px] text-muted-foreground">
+    <span><span class="mr-1 inline-block size-2 rounded-full bg-[#3fb950]"></span>Cache HIT / Allowed Write</span>
+    <span><span class="mr-1 inline-block size-2 rounded-full bg-[#e3b341]"></span>Cache MISS / Local Rebuild</span>
+    <span><span class="mr-1 inline-block size-2 rounded-full bg-[#f85149]"></span>Offline / Upload Blocked</span>
+    <span><span class="mr-1 inline-block size-2 rounded-full bg-[#94a3b8]"></span>Skipped Tier</span>
+  </div>
 
   <div class="mt-3 rounded border border-l-[3px] border-border border-l-primary bg-card px-3.5 py-3">
     <div class="font-semibold mb-1">{flow.headline}</div>
-    <div class="text-muted-foreground text-[13px]">{flow.detail}</div>
+    <div class="text-muted-foreground text-[13px]"><GlossaryText text={flow.detail} /></div>
   </div>
 </div>

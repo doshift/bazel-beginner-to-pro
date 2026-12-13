@@ -5,7 +5,7 @@ import type { Role } from '#lib/types/bazel';
 export const ROLE_DISMISSED_KEY = 'bazel-mastery-role-dismissed';
 
 export function completionMessage(next: { title: string } | undefined): string {
-  return next ? `Topic complete — next up: ${next.title}` : "Topic complete — you've finished the path!";
+  return next ? `Chapter complete — next up: ${next.title}` : "Chapter complete — you've finished the course!";
 }
 
 /** The topic the "Continue" button targets, with the level it belongs to. */

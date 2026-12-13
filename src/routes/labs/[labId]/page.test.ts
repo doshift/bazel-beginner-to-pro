@@ -15,8 +15,8 @@ describe('labs/[labId] load', () => {
       expect((e as { status: number }).status).toBe(404);
     }
   });
-  it('entries lists all 10 labs', () => {
-    expect((entries() as unknown[]).length).toBe(10);
+  it('entries lists all 17 labs', () => {
+    expect((entries() as unknown[]).length).toBe(17);
     expect((entries() as unknown[]).length).toBe(LABS.length);
   });
 });

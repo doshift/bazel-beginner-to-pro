@@ -1,0 +1,47 @@
+{
+  "gateway_id": "CENTRAL_GW_V1",
+  "ecus": [
+    { "id": "0x10", "name": "POWERTRAIN_ECU", "bus": "CAN_FD" },
+    { "id": "0x20", "name": "ADAS_ECU",       "bus": "ETH_SOMEIP" },
+    { "id": "0x30", "name": "BODY_ECU",       "bus": "CLASSIC_CAN" },
+    { "id": "0x7E0", "name": "DIAG_TESTER",   "bus": "UDS_DIAG" }
+  ],
+  "routes": [
+    {
+      "name": "POWERTRAIN_TORQUE_TO_ADAS",
+      "src_bus": "CAN_FD",
+      "dst_bus": "ETH_SOMEIP",
+      "src_msg_id": "0x101",
+      "dst_msg_id": "0x8101",
+      "src_ecu": "0x10",
+      "require_secoc": true
+    },
+    {
+      "name": "BODY_SPEED_TO_POWERTRAIN",
+      "src_bus": "CLASSIC_CAN",
+      "dst_bus": "CAN_FD",
+      "src_msg_id": "0x305",
+      "dst_msg_id": "0x105",
+      "src_ecu": "0x30",
+      "require_secoc": true
+    },
+    {
+      "name": "ADAS_BRAKE_REQ_TO_POWERTRAIN",
+      "src_bus": "ETH_SOMEIP",
+      "dst_bus": "CAN_FD",
+      "src_msg_id": "0x8202",
+      "dst_msg_id": "0x102",
+      "src_ecu": "0x20",
+      "require_secoc": true
+    },
+    {
+      "name": "UDS_DIAG_TO_BODY",
+      "src_bus": "UDS_DIAG",
+      "dst_bus": "CLASSIC_CAN",
+      "src_msg_id": "0x7E0",
+      "dst_msg_id": "0x7E8",
+      "src_ecu": "0x7E0",
+      "require_secoc": false
+    }
+  ]
+}

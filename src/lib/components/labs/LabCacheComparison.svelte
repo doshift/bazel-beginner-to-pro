@@ -2,6 +2,7 @@
   import { Button } from '#lib/components/ui/button/index.js';
   import { Badge } from '#lib/components/ui/badge/index.js';
   import CodeBlock from '#lib/components/CodeBlock.svelte';
+  import GlossaryText from '#lib/components/GlossaryText.svelte';
 
   type Tab = 'matrix' | 'ccache-in-bazel';
   let tab = $state<Tab>('matrix');
@@ -121,11 +122,11 @@ build:with-ccache --repo_env=CC=tools/ccache_wrapper.sh
           {#each matrixRows as row}
             <tr class="border-b border-b-border">
               <td class="p-2 font-semibold text-primary">{row.tool}</td>
-              <td class="p-2 text-foreground">{row.granularity}</td>
-              <td class="p-2 text-muted-foreground">{row.hashKey}</td>
-              <td class="p-2 text-[#3fb950]">{row.cutoff}</td>
-              <td class="p-2 text-muted-foreground">{row.hermetic}</td>
-              <td class="p-2 text-muted-foreground">{row.bestFor}</td>
+              <td class="p-2 text-foreground"><GlossaryText text={row.granularity} /></td>
+              <td class="p-2 text-muted-foreground"><GlossaryText text={row.hashKey} /></td>
+              <td class="p-2 text-[#3fb950]"><GlossaryText text={row.cutoff} /></td>
+              <td class="p-2 text-muted-foreground"><GlossaryText text={row.hermetic} /></td>
+              <td class="p-2 text-muted-foreground"><GlossaryText text={row.bestFor} /></td>
             </tr>
           {/each}
         </tbody>
@@ -135,8 +136,7 @@ build:with-ccache --repo_env=CC=tools/ccache_wrapper.sh
     <div class="rounded border border-l-[3px] border-border border-l-primary bg-card px-3.5 py-3 mt-3">
       <strong>How Bazel & Yocto Coexist in Real SDV Programs:</strong>
       <div class="text-[12.5px] text-muted-foreground mt-1">
-        Yocto (<code>sstate-cache</code> + HashEquiv) excels at assembling the base Linux BSP, kernel, and rootfs image.
-        <strong>Bazel</strong> excels at building rapidly changing ADAS/IVI/ECU C++/Python/Go applications and running cached SIL tests—then exporting versioned binaries into a thin Yocto recipe (or OTA container) rather than forcing BitBake to rebuild application code!
+        <GlossaryText text="Yocto (sstate-cache + HashEquiv) excels at assembling the base Linux BSP, kernel, and rootfs image. Bazel excels at building rapidly changing ADAS/IVI/ECU C++/Python/Go applications and running cached SIL tests—then exporting versioned binaries into a thin Yocto recipe (or OTA container) rather than forcing BitBake to rebuild application code!" />
       </div>
     </div>
   {:else}
@@ -144,7 +144,7 @@ build:with-ccache --repo_env=CC=tools/ccache_wrapper.sh
       <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-[#e3b341]">Principal Verdict: Can I Use ccache Inside Bazel?</div>
       <div class="text-[13px] text-foreground">
         <strong>Technically YES — Architecturally ALMOST ALWAYS NO.</strong>
-        Bazel's native <code>--disk_cache</code> + <code>--remote_cache</code> already replaces <code>ccache</code> while also caching linking, ARXML/Simulink codegen, Python, and SIL tests inside strict sandboxes.
+        <GlossaryText text="Bazel's native --disk_cache + --remote_cache already replaces ccache while also caching linking, ARXML/Simulink codegen, Python, and SIL tests inside strict sandboxes." />
       </div>
     </div>
 
@@ -152,18 +152,18 @@ build:with-ccache --repo_env=CC=tools/ccache_wrapper.sh
       <div class="mb-3.5 rounded-md border bg-card px-3.5 py-3 text-card-foreground border-[#f85149]/45">
         <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-[#f85149]">Why ccache Usually Hurts Inside Bazel</div>
         <ul class="m-0 list-disc pl-[18px] text-[13px] text-muted-foreground [&>li]:mb-[5px]">
-          <li><strong>Breaks Hermeticity:</strong> Sandboxes block writes to <code>~/.ccache</code>; mounting <code>--sandbox_writable_path</code> exposes shared mutable state across actions.</li>
-          <li><strong>Double-Hashing Tax:</strong> Bazel already SHA-256 hashes all inputs; <code>ccache</code> runs a second preprocessor/hash pass on every miss.</li>
-          <li><strong>Zero Value on Bazel Hits:</strong> On a Bazel hit, the compiler never spawns, so <code>ccache</code> is bypassed completely.</li>
-          <li><strong>Breaks RBE:</strong> Remote execution workers have no shared local <code>~/.ccache</code>.</li>
+          <li><strong>Breaks <GlossaryText text="Hermeticity" />:</strong> <GlossaryText text="Sandboxes block writes to ~/.ccache; mounting --sandbox_writable_path exposes shared mutable state across actions." /></li>
+          <li><strong>Double-Hashing Tax:</strong> Bazel already SHA-256 hashes all inputs; <GlossaryText text="ccache" /> runs a second preprocessor/hash pass on every miss.</li>
+          <li><strong>Zero Value on Bazel Hits:</strong> On a Bazel hit, the compiler never spawns, so ccache is bypassed completely.</li>
+          <li><strong>Breaks <GlossaryText text="RBE" />:</strong> Remote execution workers have no shared local <code>~/.ccache</code>.</li>
         </ul>
       </div>
 
       <div class="mb-3.5 rounded-md border bg-card px-3.5 py-3 text-card-foreground border-[#3fb950]/45">
         <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-[#3fb950]">The 1 Valid Edge Case (Temporary Migration Bridge)</div>
         <ul class="m-0 list-disc pl-[18px] text-[13px] text-muted-foreground [&>li]:mb-[5px]">
-          <li><strong>Opaque <code>rules_foreign_cc</code> sub-builds:</strong> When wrapping a giant legacy CMake/Make module as a single Bazel action during Phase 1 migration, 1 file change misses the whole Bazel action — <code>ccache</code> rescues inner `.o` files locally until you split it into native `cc_library` targets.</li>
-          <li>Always set <code>CCACHE_NOHASHDIR=1</code> because Bazel sandbox execution directories have randomized paths!</li>
+          <li><GlossaryText text="Opaque rules_foreign_cc sub-builds: When wrapping a giant legacy CMake/Make module as a single Bazel action during Phase 1 migration, 1 file change misses the whole Bazel action — ccache rescues inner .o files locally until you split it into native cc_library targets." /></li>
+          <li>Always set <code>CCACHE_NOHASHDIR=1</code> because Bazel <GlossaryText text="sandbox" /> execution directories have randomized paths!</li>
         </ul>
       </div>
     </div>

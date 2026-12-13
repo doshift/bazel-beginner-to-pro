@@ -1,0 +1,37 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//bzl:ivi_component.bzl", "ivi_component")
+load("//bzl:ivi_image.bzl", "ivi_pkg_layer")
+
+package(default_visibility = ["//visibility:private"])
+
+# Feature teams write clean Symbolic Macro calls — compiles library + colocated private test!
+ivi_component(
+    name = "alert_daemon",
+    hdrs = ["alert_daemon.h"],
+    srcs = ["alert_daemon.cc"],
+    deps = [
+        "//ivi/hal:sensor_bridge",
+        "//ivi/ipc:event_bus",
+    ],
+    implementation_deps = ["//idl:ivi_events"],
+    defines = select({
+        "//platforms:popup_filter_disabled": ["IVI_POPUP_FILTER_ENABLED=0"],
+        "//conditions:default": ["IVI_POPUP_FILTER_ENABLED=1"],
+    }),
+    test_srcs = ["alert_daemon_test.cc"],
+    visibility = ["//ivi/image:__pkg__", "//sim/ivi:__pkg__"],
+)
+
+cc_binary(
+    name = "alert_daemon_bin",
+    srcs = ["alert_daemon_main.cc"],
+    deps = [":alert_daemon"],
+)
+
+ivi_pkg_layer(
+    name = "alert_daemon_pkg",
+    bin = ":alert_daemon_bin",
+    bin_name = "alert_daemon",
+    systemd_unit = "alert_daemon.service",
+    visibility = ["//ivi/image:__pkg__"],
+)

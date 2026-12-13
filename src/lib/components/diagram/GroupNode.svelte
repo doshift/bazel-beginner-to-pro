@@ -51,11 +51,11 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    padding: 7px 12px;
+    padding: 8px 12px;
     border-radius: 8px;
-    border: 2px solid color-mix(in srgb, var(--tone) 45%, #2a313c);
+    border: 2px solid color-mix(in srgb, var(--tone) 60%, #334155);
     text-align: left;
-    line-height: 1.25;
+    line-height: 1.3;
   }
   .boundary {
     border: 1.5px dashed #334155;
@@ -79,12 +79,12 @@
   }
   .title {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 12px;
+    font-weight: 700;
     letter-spacing: 0.02em;
   }
   .sublabel {
-    font-size: 10.5px;
-    color: #94a3b8;
+    font-size: 11px;
+    color: #cbd5e1;
   }
 </style>

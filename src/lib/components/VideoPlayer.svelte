@@ -1,15 +1,20 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import GlossaryText from '#lib/components/GlossaryText.svelte';
   import { Badge } from '#lib/components/ui/badge/index.js';
   import { Button } from '#lib/components/ui/button/index.js';
   import * as Select from '#lib/components/ui/select/index.js';
   import { Slider } from '#lib/components/ui/slider/index.js';
   import { Switch } from '#lib/components/ui/switch/index.js';
   import type { AnimationVideoId } from '#lib/types/bazel';
+  import { VIDEO_LESSON } from '#lib/data/workedLessons';
+  import WorkedLesson from './lesson/WorkedLesson.svelte';
   import { ANIMATION_VIDEOS, renderAnimationFrame } from '#lib/utils/animationEngine';
   import { createRecordingController, type RecorderLike, type RecordingController } from '#lib/videoRecorder';
 
-  let { videoId, autoplay = false }: { videoId: AnimationVideoId; autoplay?: boolean } = $props();
+  let { videoId, autoplay = false, active = true, showLesson = true }: {
+    videoId: AnimationVideoId; autoplay?: boolean; active?: boolean; showLesson?: boolean;
+  } = $props();
 
   const SPEEDS = [0.75, 1, 1.5];
 
@@ -40,9 +45,17 @@
 
   const hasSpeech = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
+  // Pause playback & speech whenever the enclosing slide scrolls out of view.
+  $effect(() => {
+    if (!active) {
+      isPlaying = false;
+      if (hasSpeech()) window.speechSynthesis.cancel();
+    }
+  });
+
   // Optional browser speech narration synced to chapters.
   $effect(() => {
-    if (!voiceEnabled || !isPlaying) {
+    if (!active || !voiceEnabled || !isPlaying) {
       if (hasSpeech()) window.speechSynthesis.cancel();
       return;
     }
@@ -57,12 +70,16 @@
     }
   });
 
-  // Animation loop; cancelled when the component is destroyed.
+  // Draw the current frame on time/video changes, and run rAF only while actively playing.
   $effect(() => {
     const canvas = canvasEl;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    renderAnimationFrame(ctx, video.id, canvas.width, currentTime);
+
+    if (!active || !isPlaying) return;
 
     let rafId = 0;
     let lastTs = performance.now();
@@ -70,7 +87,7 @@
     const frame = (now: number) => {
       const dt = Math.min(0.1, (now - lastTs) / 1000);
       lastTs = now;
-      if (isPlaying && !seeking) {
+      if (!seeking) {
         const next = currentTime + dt * speed;
         currentTime = next >= video.durationSec ? 0 : next;
       }
@@ -78,7 +95,6 @@
       rafId = requestAnimationFrame(frame);
     };
 
-    renderAnimationFrame(ctx, video.id, canvas.width, currentTime);
     rafId = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId);
   });
@@ -141,7 +157,7 @@
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-wrap items-center gap-2">
       <Badge>{video.badge}</Badge>
-      <span class="text-muted-foreground text-sm">{video.subtitle}</span>
+      <span class="text-muted-foreground text-sm"><GlossaryText text={video.subtitle} /></span>
     </div>
     <div class="flex flex-wrap items-center gap-4">
       <label class="flex items-center gap-2 text-sm">
@@ -163,7 +179,7 @@
     width="900"
     height="460"
     aria-label="{video.title} animated explainer"
-    class="border-border block h-auto w-full rounded-md border"
+    class="border-border mx-auto block max-h-[48vh] w-auto max-w-full rounded-md border"
   ></canvas>
 
   <div class="flex flex-wrap items-center gap-3">
@@ -200,7 +216,7 @@
       <strong>{chapter.title}</strong>
       <Badge variant="outline">Chapter {chapterIdx + 1}/{video.chapters.length}</Badge>
     </div>
-    <p class="text-sm">{chapter.caption}</p>
+    <p class="text-sm"><GlossaryText text={chapter.caption} /></p>
   </div>
 
   <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -219,3 +235,9 @@
     {/each}
   </ul>
 </div>
+{#if showLesson}
+  <details class="mt-4 rounded-lg border p-3">
+    <summary class="cursor-pointer font-semibold">From the animation to the Bazel syntax</summary>
+    <div class="mt-3"><WorkedLesson lessonId={VIDEO_LESSON[videoId]} /></div>
+  </details>
+{/if}

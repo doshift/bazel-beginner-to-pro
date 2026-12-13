@@ -1,0 +1,8 @@
+load("@rules_python//python:defs.bzl", "py_binary")
+
+# Execution tool: assembles 1 deterministic IVI system .tar + manifest (cfg = "exec")
+py_binary(
+    name = "pack_ivi_image",
+    srcs = ["pack_ivi_image.py"],
+    visibility = ["//visibility:public"],
+)

@@ -1,0 +1,32 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("//bzl:ivi_component.bzl", "ivi_component")
+load("//bzl:ivi_image.bzl", "ivi_pkg_layer")
+
+package(default_visibility = ["//visibility:private"])
+
+ivi_component(
+    name = "action_daemon",
+    hdrs = ["action_daemon.h"],
+    srcs = ["action_daemon.cc"],
+    deps = [
+        "//ivi/hal:sensor_bridge",
+        "//ivi/ipc:event_bus",
+    ],
+    implementation_deps = ["//idl:ivi_events"],
+    test_srcs = ["action_daemon_test.cc"],
+    visibility = ["//ivi/image:__pkg__", "//sim/ivi:__pkg__"],
+)
+
+cc_binary(
+    name = "action_daemon_bin",
+    srcs = ["action_daemon_main.cc"],
+    deps = [":action_daemon"],
+)
+
+ivi_pkg_layer(
+    name = "action_daemon_pkg",
+    bin = ":action_daemon_bin",
+    bin_name = "action_daemon",
+    systemd_unit = "action_daemon.service",
+    visibility = ["//ivi/image:__pkg__"],
+)

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button } from '#lib/components/ui/button/index.js';
   import { Badge } from '#lib/components/ui/badge/index.js';
+  import GlossaryText from '#lib/components/GlossaryText.svelte';
   import { activateOnKey } from '#lib/a11y';
   type SubView = 'languages' | 'repo-layout' | 'output-tree';
   type LayoutMode = 'good' | 'bad';
@@ -8,7 +9,7 @@
   let subView = $state<SubView>('languages');
   let selectedLang = $state<string>('java');
   let layoutMode = $state<LayoutMode>('good');
-  let selectedPath = $state<string>('ecu/control/');
+  let selectedPath = $state<string>('ivi/daemons/alert_daemon/');
   let selectedOutNode = $state<string>('execroot');
 
   const langDetails: Record<string, { title: string; share: string; paths: string; why: string[]; owns: string[] }> = {
@@ -99,9 +100,9 @@
     { path: 'toolchains/', indent: 0, kind: 'dir', tag: 'Hermetic Compilers', purpose: 'Wraps pinned C/C++/embedded compilers (LLVM, Armclang, Green Hills), sysroots, and FlexLM RBE pool configs.', goodRule: 'Fetch versioned compiler tarballs via Bzlmod extension with SHA-256 verification.', avoid: 'Pointing rules at /usr/bin/gcc or developer-installed local toolchains.' },
     { path: 'bzl/', indent: 0, kind: 'dir', tag: 'Macros & Aspects', purpose: 'Platform-team Starlark APIs: Symbolic Macros (ecu_component, autosar_swc), codegen rules, and lint/SBOM Aspects.', goodRule: 'Hide Starlark complexity behind typed Symbolic Macros so feature teams write 10-line BUILD files.', avoid: 'Copy-pasting multi-line bash genrules across dozens of feature packages.' },
     { path: 'third_party/', indent: 0, kind: 'dir', tag: 'External Wrappers', purpose: 'Thin BUILD overlays, license metadata, and visibility gates controlling which teams can consume external libraries.', goodRule: 'Wrap third-party deps with explicit visibility and license declarations.', avoid: 'Vendoring raw unversioned blobs inside application folders.' },
-    { path: 'ecu/control/', indent: 0, kind: 'dir', tag: 'Domain Package', purpose: 'Cohesive module containing BUILD.bazel + pid.h + pid.cc + pid_test.cc colocated together.', goodRule: '1 cohesive library per directory, default_visibility = ["//visibility:private"], tests right next to code.', avoid: 'Separating headers into a top-level include/ folder far from src/ and BUILD.' },
-    { path: 'ecu/math/', indent: 0, kind: 'dir', tag: 'Leaf Library', purpose: 'Zero-dependency reusable library exposing public hdrs while keeping internal helpers private.', goodRule: 'Keep leaf packages tiny so Skyframe early-cutoff pruning maximizes cache hits.', avoid: 'Merging math, HAL, and app code into a single monolithic root cc_library.' },
-    { path: 'tools/', indent: 0, kind: 'dir', tag: 'DevEx & CI CLIs', purpose: 'Modular bazelrc/, ELF parity verifiers, Gazelle/buildifier scripts, and gated AI migration tooling.', goodRule: 'Treat internal build scripts as tested Bazel targets (py_binary / go_binary).', avoid: 'Untested ad-hoc shell scripts mutating files inside the workspace.' }
+    { path: 'ivi/hmi/popup_overlay/', indent: 0, kind: 'dir', tag: 'HMI Domain Pkg', purpose: 'Cohesive UI component with BUILD.bazel + popup_overlay.h/.cc + test + popup_overlay.service + ivi_pkg_layer.', goodRule: 'Isolate HMI screens from raw hardware CAN HAL via //ivi/ipc:event_bus.', avoid: 'Separating headers into a top-level include/ folder or importing HAL directly.' },
+    { path: 'ivi/daemons/alert_daemon/', indent: 0, kind: 'dir', tag: 'Daemon Domain Pkg', purpose: 'Background process polling //ivi/hal:sensor_bridge (26 PSI warnings), unit-tested & exported as :alert_daemon_pkg.', goodRule: 'Keep each daemon & its systemd .service + unit test together in 1 tidy package.', avoid: 'Merging UI screens, background daemons, and HAL into a single root target.' },
+    { path: 'ivi/image/', indent: 0, kind: 'dir', tag: 'Application packager', purpose: 'Collects the screen and service layers into ivi_system_bundle.tar; also contains the demo and archive inspector.', goodRule: 'Use bazel build for the archive and bazel run for its inspector. The inspector does not deploy to hardware.', avoid: 'Unsorted archive entries, volatile timestamps or physical deployment inside a build action.' }
   ];
 
   const outputNodes: Record<string, { title: string; path: string; bullets: string[] }> = {
@@ -206,13 +207,13 @@
         <div>
           <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-[#3fb950]">Why This Language?</div>
           <ul class="m-0 list-disc pl-[18px] text-[13px] text-muted-foreground [&>li]:mb-[5px]">
-            {#each activeLang.why as w}<li>{w}</li>{/each}
+            {#each activeLang.why as w}<li><GlossaryText text={w} /></li>{/each}
           </ul>
         </div>
         <div>
           <div class="mb-2 font-mono text-[11px] uppercase tracking-wide text-primary">What It Owns</div>
           <ul class="m-0 list-disc pl-[18px] text-[13px] text-muted-foreground [&>li]:mb-[5px]">
-            {#each activeLang.owns as o}<li>{o}</li>{/each}
+            {#each activeLang.owns as o}<li><GlossaryText text={o} /></li>{/each}
           </ul>
         </div>
       </div>
@@ -251,12 +252,12 @@
             <strong class="font-mono text-[14px]">{activePathEntry.path}</strong>
             <Badge variant="outline" class="rounded-[3px] font-mono text-[10.5px] uppercase border-emerald-500/45 bg-emerald-500/15 text-emerald-400">{activePathEntry.tag}</Badge>
           </div>
-          <p class="mt-0 mb-3 text-muted-foreground text-[13px]">{activePathEntry.purpose}</p>
+          <p class="mt-0 mb-3 text-muted-foreground text-[13px]"><GlossaryText text={activePathEntry.purpose} /></p>
           <div class="py-[9px] px-2.5 bg-[rgba(63,185,80,0.12)] border border-[#3fb950]/45 rounded-[4px] mb-2.5 text-[12.5px]">
-            <strong class="text-[#3fb950]">✓ Good Rule:</strong> {activePathEntry.goodRule}
+            <strong class="text-[#3fb950]">✓ Good Rule:</strong> <GlossaryText text={activePathEntry.goodRule} />
           </div>
           <div class="py-[9px] px-2.5 bg-[rgba(248,81,73,0.12)] border border-[#f85149]/45 rounded-[4px] text-[12.5px]">
-            <strong class="text-[#f85149]">✕ Avoid:</strong> {activePathEntry.avoid}
+            <strong class="text-[#f85149]">✕ Avoid:</strong> <GlossaryText text={activePathEntry.avoid} />
           </div>
         </div>
       </div>
@@ -277,7 +278,7 @@
         <text x="308" y="106" fill="#cbd5e1" font-size="12">1. Bazel packages map to directories — separating .h from .cc breaks 1-package encapsulation.</text>
         <text x="308" y="128" fill="#cbd5e1" font-size="12">2. Forces root-level mega-targets or ugly cross-package file exports (exports_files).</text>
         <text x="308" y="150" fill="#cbd5e1" font-size="12">3. Requires includes = ["include"] (-I flags) that weaken Bazel strict-header layering checks.</text>
-        <text x="308" y="174" fill="#3fb950" font-size="12" font-weight="600">Fix: Colocate foo.h + foo.cc + foo_test.cc + BUILD.bazel inside ecu/foo/!</text>
+        <text x="308" y="174" fill="#3fb950" font-size="12" font-weight="600">Fix: Colocate foo.h + foo.cc + foo_test.cc + BUILD.bazel inside ivi/daemons/foo/!</text>
       </svg>
     {/if}
 
@@ -336,7 +337,7 @@
         <code class="text-[11.5px] text-primary">{activeOut.path}</code>
       </div>
       <ul class="m-0 list-disc pl-[18px] text-[13px] text-muted-foreground [&>li]:mb-[5px]">
-        {#each activeOut.bullets as b}<li>{b}</li>{/each}
+        {#each activeOut.bullets as b}<li><GlossaryText text={b} /></li>{/each}
       </ul>
     </div>
   {/if}

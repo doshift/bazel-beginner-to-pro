@@ -14,6 +14,7 @@
     merkleSpec
   } from '#lib/diagrams/merkle';
   import CodeBlock from '#lib/components/CodeBlock.svelte';
+  import GlossaryText from '#lib/components/GlossaryText.svelte';
 
   interface MerkleNode {
     id: string;
@@ -71,6 +72,8 @@
   }
 </script>
 
+<p class="mb-3 text-sm"><GlossaryText text="To see every input at once, this simulator uses a tiny math helper in place of alert_daemon. The SHA-256 digests are real; the compiler output and serialized messages are simplified. Changing -O2 to -O3 here models the same change you can inspect with aquery above." /></p>
+
 <!-- Mathematical Formulas Strip -->
 <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-2 mb-3">
   <div class="rounded-md border border-border bg-card px-3.5 py-3 text-card-foreground mb-0 border-l-[3px] border-l-primary">
@@ -97,7 +100,7 @@
       {:else if earlyCutoffTriggered}
         <strong class="text-[#3fb950]">EARLY CUTOFF!</strong> Compile missed, but output <code>fixed_point.o</code> hash stayed identical → <strong>CppLink is a CACHE HIT!</strong>
       {:else}
-        Single input difference scrambled ~50% of Action Digest bits → <strong>Compile & Link MISS</strong> (unchanged <code>toolchain/</code> subtree NOT re-uploaded).
+        Single input difference scrambled ~50% of <GlossaryText text="Action Digest" /> bits → <strong>Compile &amp; Link MISS</strong> (unchanged <code>toolchain/</code> subtree NOT re-uploaded).
       {/if}
     </div>
   </div>
@@ -166,9 +169,9 @@
     </div>
     <div class="text-[12px] text-muted-foreground mt-2">
       {#if showLookupDetails === 'reapi'}
-        <strong>Two-Step Verified Lookup:</strong> (1) <code>GetActionResult(D_action)</code> fetches metadata in O(1); (2) <code>FindMissingBlobs</code> verifies every referenced output digest still exists in CAS. If any CAS blob was evicted by LRU, Bazel downgrades it to a <strong>Cache Miss</strong>.
+        <GlossaryText text="Two-Step Verified Lookup: (1) GetActionResult(D_action) fetches metadata in O(1); (2) FindMissingBlobs verifies every referenced output digest still exists in CAS. If any CAS blob was evicted by LRU, Bazel downgrades it to a Cache Miss." />
       {:else}
-        <strong>Local Workspace Fast Path:</strong> Inside <code>output_base</code>, Bazel skips building full Merkle protos. It checks <code>lstat(mtime, size, inode)</code> via Skyframe <code>FileStateValue</code> and streams <code>(action_key, argv, env, input_digests)</code> into a flat local <code>Fingerprint</code> in microseconds.
+        <GlossaryText text="Local Workspace Fast Path: Inside output_base, Bazel skips building full Merkle protos. It checks lstat(mtime, size, inode) via Skyframe FileStateValue and streams (action_key, argv, env, input_digests) into a flat local Fingerprint in microseconds." />
       {/if}
     </div>
   </div>

@@ -1,0 +1,46 @@
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+
+package(default_visibility = ["//visibility:public"])
+
+# ── Declarative IVI ECU Target Constraints (Replaces --cpu / --define flag soup) ──
+constraint_setting(name = "ivi_target")
+
+constraint_value(
+    name = "target_host_sim",
+    constraint_setting = ":ivi_target",
+)
+
+constraint_value(
+    name = "target_ivi_arm64",
+    constraint_setting = ":ivi_target",
+)
+
+# Host virtual laptop simulator platform (default for fast local dev & SIL tests)
+platform(
+    name = "host_sim",
+    parents = ["@platforms//host"],
+    constraint_values = [":target_host_sim"],
+)
+
+# ARM64 IVI SoC hardware stub platform (swaps SensorBridge to hw_can_sensor_stub.cc)
+platform(
+    name = "ivi_arm64_sim",
+    parents = ["@platforms//host"],
+    constraint_values = [":target_ivi_arm64"],
+)
+
+config_setting(
+    name = "is_ivi_arm64",
+    constraint_values = [":target_ivi_arm64"],
+)
+
+# Typed Starlark bool_flag: clean popup deduplication toggle (--config=no_popup_filter)
+bool_flag(
+    name = "enable_popup_filter",
+    build_setting_default = True,
+)
+
+config_setting(
+    name = "popup_filter_disabled",
+    flag_values = {":enable_popup_filter": "false"},
+)

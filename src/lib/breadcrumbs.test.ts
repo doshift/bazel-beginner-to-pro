@@ -11,7 +11,7 @@ describe('breadcrumbsFor', () => {
     const t = getTopic('d1-b3-caching-bwob')!;
     expect(breadcrumbsFor('/learn/d1-b3-caching-bwob')).toEqual([
       { label: 'Home', href: '/' },
-      { label: 'Intermediate' },
+      { label: 'Scale & Hardware' },
       { label: t.title },
     ]);
   });
@@ -60,7 +60,7 @@ describe('breadcrumbsFor drills and sections', () => {
     expect(breadcrumbsFor('/drills/wb-1-skyframe')).toEqual([
       { label: 'Home', href: '/' },
       { label: 'Drills', href: '/drills' },
-      { label: 'Skyframe & The 3 Layered DAGs' },
+      { label: 'Skyframe DAGs & Multi-Component IVI Isolation' },
     ]);
   });
   it('toolkit and hands-on', () => {

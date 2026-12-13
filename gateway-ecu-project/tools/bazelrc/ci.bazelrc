@@ -1,0 +1,5 @@
+# CI profile: deterministic stamping + verbose failures + execution log
+build:ci --stamp
+build:ci --verbose_failures
+build:ci --disk_cache=~/.cache/bazel-gateway-ecu
+test:ci --test_output=all

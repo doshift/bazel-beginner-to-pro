@@ -1,0 +1,11 @@
+[Unit]
+Description=IVI Driver Interaction Action Daemon
+After=ivi-ipc.service
+
+[Service]
+Type=simple
+ExecStart=/opt/ivi/bin/action_daemon
+Restart=always
+
+[Install]
+WantedBy=ivi-hmi.target

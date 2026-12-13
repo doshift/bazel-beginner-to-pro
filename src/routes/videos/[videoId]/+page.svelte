@@ -1,13 +1,17 @@
 <script lang="ts">
   import VideoPlayer from '#lib/components/VideoPlayer.svelte';
   import { ANIMATION_VIDEOS } from '#lib/utils/animationEngine';
-  import { topicsUsingVideo } from '#lib/navigation';
+  import { VIDEO_LESSON } from '#lib/data/workedLessons';
+  import { topicsUsingLab, topicsUsingVideo } from '#lib/navigation';
 
   let { data } = $props();
 
   const video = $derived(data.video);
   const subtitle = $derived(ANIMATION_VIDEOS.find((v) => v.id === video.id)?.subtitle);
-  const topics = $derived(topicsUsingVideo(video.id));
+  const topics = $derived.by(() => {
+    const embedded = topicsUsingVideo(video.id);
+    return embedded.length ? embedded : topicsUsingLab(VIDEO_LESSON[video.id]);
+  });
 </script>
 
 <svelte:head>
@@ -20,7 +24,7 @@
     {#if subtitle}<p class="text-muted-foreground">{subtitle}</p>{/if}
     {#if topics.length > 0}
       <p class="text-sm">
-        In topic:
+        Back to the story:
         {#each topics as t, i (t.id)}{i > 0 ? ', ' : ' '}<a href="/learn/{t.id}" class="underline underline-offset-4">{t.title}</a>{/each}
       </p>
     {/if}

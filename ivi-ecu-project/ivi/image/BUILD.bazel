@@ -1,0 +1,58 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library")
+load("@rules_python//python:defs.bzl", "py_binary")
+load("//bzl:ivi_image.bzl", "ivi_system_image")
+
+package(default_visibility = ["//visibility:public"])
+
+# Release metadata isolated via linkstamp — compiled .o libraries stay cached!
+cc_library(
+    name = "build_info",
+    hdrs = ["build_info.h"],
+    linkstamp = "build_info.cc",
+)
+
+# Combined host simulation runtime binary exercising daemons + HMI closed loop
+cc_binary(
+    name = "ivi_demo",
+    srcs = ["main.cc"],
+    deps = [
+        ":build_info",
+        "//ivi/daemons/action_daemon",
+        "//ivi/daemons/alert_daemon",
+        "//ivi/hal:sensor_bridge",
+        "//ivi/hmi/cluster_ui",
+        "//ivi/hmi/popup_overlay",
+        "//ivi/ipc:event_bus",
+    ],
+)
+
+# Package ALL independent HMI UIs + Background Daemons + systemd units into ONE IVI image!
+ivi_system_image(
+    name = "ivi_system_bundle",
+    base_configs = ["//idl:ivi_events.json"],
+    layers = [
+        "//ivi/hmi/cluster_ui:cluster_ui_pkg",
+        "//ivi/hmi/popup_overlay:popup_overlay_pkg",
+        "//ivi/daemons/alert_daemon:alert_daemon_pkg",
+        "//ivi/daemons/action_daemon:action_daemon_pkg",
+    ],
+)
+
+# Optional external flash/deploy step: runs OUTSIDE the sandbox via `bazel run`
+py_binary(
+    name = "flash_ivi_target",
+    srcs = ["flash_ivi.py"],
+    main = "flash_ivi.py",
+    data = [":ivi_system_bundle"],
+    args = ["$(rootpaths :ivi_system_bundle)"],
+)
+
+# Decoupled hardware-bench release inputs for external HIL scheduler
+filegroup(
+    name = "hil_release_bundle",
+    srcs = [
+        ":ivi_demo",
+        ":ivi_system_bundle",
+        "//idl:ivi_events_hdr",
+    ],
+)

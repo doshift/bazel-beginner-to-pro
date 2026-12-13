@@ -1,0 +1,25 @@
+load("//bzl:ecu_swc.bzl", "gateway_swc")
+
+package(default_visibility = ["//visibility:private"])
+
+# Toggle SecOC cleanly via typed bool_flag:
+#   bazel test //...                  -> GATEWAY_SECOC_ENABLED defined
+#   bazel test //... --config=no_secoc -> SecOC bypassed for bench bring-up
+gateway_swc(
+    name = "secoc_firewall",
+    hdrs = ["secoc_firewall.h"],
+    srcs = ["secoc_firewall.cc"],
+    defines = select({
+        "//platforms:secoc_enabled": ["GATEWAY_SECOC_ENABLED=1"],
+        "//conditions:default": [],
+    }),
+    deps = [
+        "//gateway/hal:bus_hal",
+        "//idl:routing_table",
+    ],
+    test_srcs = ["secoc_firewall_test.cc"],
+    visibility = [
+        "//gateway/router:__pkg__",
+        "//sim/ecus:__pkg__",
+    ],
+)
